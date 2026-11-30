@@ -5,8 +5,10 @@ registration structures, and utility helpers used throughout the project.
 
 Notes
 -----
-Importing this package instantiates :class:`medicalimageanalysis.data.Data`
-once at module import time so the global registry is available immediately.
+Importing this package builds the global registry once (``Data.clear()`` runs when
+:mod:`medicalimageanalysis.data` is first imported), so ``Data.image`` and the other
+registries are available immediately. ``Data`` is never instantiated: all its state and
+methods are class-level.
 
 Examples
 --------
@@ -22,5 +24,3 @@ from .structure import Rigid, Deformable
 from .utils import *
 
 from .data import Data
-
-Data()
