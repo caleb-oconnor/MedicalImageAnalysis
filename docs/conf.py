@@ -77,7 +77,6 @@ autodoc_mock_imports = [
     "pydicom",
     "pylibjpeg",
     "pylibjpeg_libjpeg",
-    "pymeshfix",
     "pytetwild",
     "scipy",
     "shapely",
