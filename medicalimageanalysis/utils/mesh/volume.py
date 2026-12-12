@@ -92,10 +92,26 @@ True
 True
 """
 
+import os
+import tempfile
+from contextlib import contextmanager
+
 import pytetwild
 
 import numpy as np
 import pyvista as pv
+
+
+@contextmanager
+def _in_temp_dir():
+    """Run inside a throwaway folder: fTetWild always writes __tracked_surface.stl to the working directory."""
+    previous = os.getcwd()
+    with tempfile.TemporaryDirectory() as folder:
+        os.chdir(folder)
+        try:
+            yield
+        finally:
+            os.chdir(previous)
 
 
 class Volume(object):
@@ -262,7 +278,10 @@ class Volume(object):
         surface = surface.compute_normals(cell_normals=True, point_normals=False, auto_orient_normals=True,
                                           consistent_normals=True)
         if inward:
-            surface = surface.flip_faces()
+            # Reverse each triangle's winding (a, b, c) -> (a, c, b); works on every PyVista version
+            faces = surface.faces.reshape(-1, 4).copy()
+            faces[:, 1:] = faces[:, :0:-1]
+            surface.faces = faces.ravel()
             surface.cell_data['Normals'] = -surface.cell_data['Normals']
         return surface
 
@@ -330,11 +349,12 @@ class Volume(object):
             raise ValueError('region_edge_lengths needs one entry per surface mesh (None to use the default).')
 
         merged = pv.merge(self.surface_meshes)
-        points, tets = pytetwild.tetrahedralize(np.asarray(merged.points, dtype=np.float64),
-                                                merged.faces.reshape(-1, 4)[:, 1:].astype(np.int32),
-                                                edge_length_abs=background_edge_length, optimize=False,
-                                                epsilon=epsilon, num_threads=num_threads, quiet=True,
-                                                vtk_ordering=True, disable_filtering=True)
+        with _in_temp_dir():
+            points, tets = pytetwild.tetrahedralize(np.asarray(merged.points, dtype=np.float64),
+                                                    merged.faces.reshape(-1, 4)[:, 1:].astype(np.int32),
+                                                    edge_length_abs=background_edge_length, optimize=False,
+                                                    epsilon=epsilon, num_threads=num_threads, quiet=True,
+                                                    vtk_ordering=True, disable_filtering=True)
         points = np.asarray(points, dtype=np.float64)
 
         labels = self._label_points(points)
@@ -521,7 +541,14 @@ class Volume(object):
         >>> int((quality[volume.mesh.cell_data['Region'] == 0] < 0.1).sum()) >= 0
         True
         """
-        quality = np.asarray(self.mesh.cell_quality(quality_measure).cell_data[quality_measure])
+        if hasattr(self.mesh, 'cell_quality'):
+            # PyVista >= 0.45
+            quality = self.mesh.cell_quality(quality_measure).cell_data[quality_measure]
+        else:
+            # PyVista < 0.45
+            quality = self.mesh.compute_cell_quality(quality_measure=quality_measure).cell_data['CellQuality']
+        quality = np.asarray(quality)
+
         self.mesh.cell_data['Quality'] = quality
         return quality
 
