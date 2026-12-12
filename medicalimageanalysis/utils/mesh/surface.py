@@ -575,6 +575,9 @@ class Refinement(object):
         smoother.SetPassBand(passband)
         smoother.NonManifoldSmoothingOn()
         smoother.NormalizeCoordinatesOff()
+        if hasattr(smoother, "SetWindowFunctionToHamming"):
+            smoother.SetWindowFunctionToHamming()   # newer VTK defaults to Nuttall; Hamming = the window VTK 9.3 used
+        smoother.Update()
         smoother.Update()
         self.mesh = pv.PolyData(smoother.GetOutput())
 
