@@ -1,0 +1,1010 @@
+{
+  "CT04": {
+    "registrations": {
+      "icp_point": {
+        "matrix": [
+          [
+            0.9973180120186587,
+            0.06771995626246054,
+            -0.027763112703173144,
+            11.211645677844444
+          ],
+          [
+            -0.07211700492834408,
+            0.973967982022479,
+            -0.2149081375733296,
+            -91.85103831062504
+          ],
+          [
+            0.012486813177259241,
+            0.2163339490669058,
+            0.9762395720200068,
+            -156.29182393763028
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "rois": {
+          "vertebrae_T10": {
+            "before_mm": 157.22851166731152,
+            "after_mm": 0.9455661651454786
+          },
+          "vertebrae_T11": {
+            "before_mm": 155.31731054704866,
+            "after_mm": 0.787031491107389
+          },
+          "vertebrae_T12": {
+            "before_mm": 151.02464697658607,
+            "after_mm": 0.7108750380370232
+          },
+          "vertebrae_L1": {
+            "before_mm": 148.34379032538703,
+            "after_mm": 0.9689187554103116
+          },
+          "liver": {
+            "before_mm": 123.5138725899,
+            "after_mm": 5.058244079582634
+          }
+        }
+      },
+      "itk": {
+        "matrix": [
+          [
+            0.995593557211069,
+            0.08219217577166346,
+            -0.045143272829178425,
+            6.39734320886131
+          ],
+          [
+            -0.09058031181064069,
+            0.9674773790945234,
+            -0.23618367439913984,
+            -97.6312779024443
+          ],
+          [
+            0.024262645199911118,
+            0.23923203627924036,
+            0.9706592382837509,
+            -158.32606463877602
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "rois": {
+          "vertebrae_T10": {
+            "before_mm": 157.22851166731152,
+            "after_mm": 1.7836692249807184
+          },
+          "vertebrae_T11": {
+            "before_mm": 155.31731054704866,
+            "after_mm": 2.001992433393956
+          },
+          "vertebrae_T12": {
+            "before_mm": 151.02464697658607,
+            "after_mm": 2.1303902414598745
+          },
+          "vertebrae_L1": {
+            "before_mm": 148.34379032538703,
+            "after_mm": 2.0030466210214244
+          },
+          "liver": {
+            "before_mm": 123.5138725899,
+            "after_mm": 6.235372077353601
+          }
+        }
+      }
+    },
+    "views": {
+      "Axial_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -2488.233861981794,
+          "std": 1006.2320588921094,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": 40.497294540405285,
+          "background_fraction": 0.786346435546875
+        }
+      },
+      "Sagittal_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1567.2170607988596,
+          "std": 1338.8420330951776,
+          "p1": -3001.0,
+          "p50": -984.1473999023438,
+          "p99": 189.80534729003878,
+          "background_fraction": 0.4492308063271605
+        }
+      },
+      "Coronal_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1451.2076690559245,
+          "std": 1423.3413376437281,
+          "p1": -3001.0,
+          "p50": -868.3125,
+          "p99": 326.3690145874016,
+          "background_fraction": 0.4462770061728395
+        }
+      },
+      "Axial_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -950.4140125338183,
+          "std": 1159.4081879029582,
+          "p1": -3001.0,
+          "p50": -817.871337890625,
+          "p99": 256.93929290771524,
+          "background_fraction": 0.21713638305664062
+        }
+      },
+      "Sagittal_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1622.9422628573827,
+          "std": 1327.9708830989216,
+          "p1": -3001.0,
+          "p50": -984.8518676757812,
+          "p99": 146.63276535034166,
+          "background_fraction": 0.4661578896604938
+        }
+      },
+      "Coronal_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1434.6366858605327,
+          "std": 1396.6560989957268,
+          "p1": -3001.0,
+          "p50": -919.5633239746094,
+          "p99": 279.08541748046434,
+          "background_fraction": 0.43000096450617287
+        }
+      },
+      "Axial_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -1008.7785571562115,
+          "std": 1048.105939769542,
+          "p1": -3001.0,
+          "p50": -909.6599731445312,
+          "p99": 305.74341156005875,
+          "background_fraction": 0.18712615966796875
+        }
+      },
+      "Sagittal_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1696.903484791578,
+          "std": 1305.444678700966,
+          "p1": -3001.0,
+          "p50": -1024.0,
+          "p99": 155.15768630981387,
+          "background_fraction": 0.4827594521604938
+        }
+      },
+      "Coronal_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1754.8737787430607,
+          "std": 1063.0756336557815,
+          "p1": -3001.0,
+          "p50": -1024.0,
+          "p99": -44.55637004852343,
+          "background_fraction": 0.4138454861111111
+        }
+      },
+      "Axial_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -2027.7569709404438,
+          "std": 1281.1671544029589,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": 104.54772354125993,
+          "background_fraction": 0.6211929321289062
+        }
+      },
+      "Sagittal_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1539.8592429534735,
+          "std": 1347.3758572856618,
+          "p1": -3001.0,
+          "p50": -977.8744201660156,
+          "p99": 183.22735641479377,
+          "background_fraction": 0.4434919945987654
+        }
+      },
+      "Coronal_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1339.4150309786817,
+          "std": 1380.5904403640297,
+          "p1": -3001.0,
+          "p50": -869.9366455078125,
+          "p99": 387.7356372070295,
+          "background_fraction": 0.3929157021604938
+        }
+      },
+      "Axial_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -867.937366776859,
+          "std": 1094.6390778164014,
+          "p1": -3001.0,
+          "p50": -760.0371704101562,
+          "p99": 238.60540252685553,
+          "background_fraction": 0.182586669921875
+        }
+      },
+      "Sagittal_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1478.7679842840337,
+          "std": 1309.3767467427772,
+          "p1": -3001.0,
+          "p50": -960.6067810058594,
+          "p99": 258.1248800659173,
+          "background_fraction": 0.40608121141975306
+        }
+      },
+      "Coronal_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1326.6826942596547,
+          "std": 1407.0171868514647,
+          "p1": -3001.0,
+          "p50": -818.3671875,
+          "p99": 254.160416259763,
+          "background_fraction": 0.4037061149691358
+        }
+      },
+      "Axial_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -1222.621790350143,
+          "std": 1169.5332807288053,
+          "p1": -3001.0,
+          "p50": -927.7702331542969,
+          "p99": 335.88162048339854,
+          "background_fraction": 0.2761497497558594
+        }
+      },
+      "Sagittal_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1585.5744737427478,
+          "std": 1299.5555021467096,
+          "p1": -3001.0,
+          "p50": -1024.0,
+          "p99": 97.72912025451508,
+          "background_fraction": 0.4373914930555556
+        }
+      },
+      "Coronal_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -1974.9126867582033,
+          "std": 1018.6509860460457,
+          "p1": -3001.0,
+          "p50": -1024.0,
+          "p99": -775.2335083007862,
+          "background_fraction": 0.4958646797839506
+        }
+      }
+    },
+    "cuts": {
+      "liver_Axial_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_30_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 951
+      },
+      "liver_Coronal_30_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 910
+      },
+      "liver_Axial_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_50_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 494
+      },
+      "liver_Coronal_50_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 646
+      },
+      "liver_Axial_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_70_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 6
+      },
+      "liver_Coronal_70_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 572
+      },
+      "liver_Axial_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_30_rot10_25_-15": {
+        "n_loops": 1,
+        "n_points": 716
+      },
+      "liver_Coronal_30_rot10_25_-15": {
+        "n_loops": 2,
+        "n_points": 842
+      },
+      "liver_Axial_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_50_rot10_25_-15": {
+        "n_loops": 1,
+        "n_points": 798
+      },
+      "liver_Coronal_50_rot10_25_-15": {
+        "n_loops": 1,
+        "n_points": 548
+      },
+      "liver_Axial_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_70_rot10_25_-15": {
+        "n_loops": 2,
+        "n_points": 749
+      },
+      "liver_Coronal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_30_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 188
+      },
+      "vertebrae_T12_Axial_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      }
+    }
+  },
+  "CT07": {
+    "registrations": {
+      "icp_point": {
+        "matrix": [
+          [
+            0.9965608552393665,
+            -0.05481341736135364,
+            -0.06214459817036664,
+            -51.17494047827694
+          ],
+          [
+            0.04972191879726723,
+            0.9954967145230967,
+            -0.08070949240855245,
+            -6.508136828896482
+          ],
+          [
+            0.06628870639637031,
+            0.07734197211668638,
+            0.9947984855001558,
+            2020.3915377659812
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "rois": {
+          "vertebrae_T10": {
+            "before_mm": 1989.613079282996,
+            "after_mm": 0.6702875963525302
+          },
+          "vertebrae_T11": {
+            "before_mm": 1991.062983983224,
+            "after_mm": 0.598204765740657
+          },
+          "vertebrae_T12": {
+            "before_mm": 1990.8082122359351,
+            "after_mm": 0.5886623122811038
+          },
+          "vertebrae_L1": {
+            "before_mm": 1986.437998862333,
+            "after_mm": 0.6749576157692853
+          },
+          "liver": {
+            "before_mm": 1905.80468132187,
+            "after_mm": 9.677974742658664
+          }
+        }
+      },
+      "itk": {
+        "matrix": [
+          [
+            0.9948855343870626,
+            -0.05263162492806538,
+            -0.08621302410193166,
+            -61.54683232329762
+          ],
+          [
+            0.05017063268400723,
+            0.9982757819942362,
+            -0.03046917622586189,
+            -0.8140020540535318
+          ],
+          [
+            0.08766801630843045,
+            0.025987980707004713,
+            0.9958106967568269,
+            2012.445124776567
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "rois": {
+          "vertebrae_T10": {
+            "before_mm": 1989.613079282996,
+            "after_mm": 2.9325832300408883
+          },
+          "vertebrae_T11": {
+            "before_mm": 1991.062983983224,
+            "after_mm": 2.922199027849755
+          },
+          "vertebrae_T12": {
+            "before_mm": 1990.8082122359351,
+            "after_mm": 3.306619058444382
+          },
+          "vertebrae_L1": {
+            "before_mm": 1986.437998862333,
+            "after_mm": 3.669538311513893
+          },
+          "liver": {
+            "before_mm": 1905.80468132187,
+            "after_mm": 8.450274997075446
+          }
+        }
+      }
+    },
+    "views": {
+      "Axial_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_25_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Axial_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_50_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Axial_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_75_rot0_0_0": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Axial_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_25_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Axial_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_50_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Axial_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            512,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Sagittal_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      },
+      "Coronal_75_rot10_25_-15": {
+        "slice": {
+          "shape": [
+            162,
+            512
+          ],
+          "mean": -3001.0,
+          "std": 0.0,
+          "p1": -3001.0,
+          "p50": -3001.0,
+          "p99": -3001.0,
+          "background_fraction": 1.0
+        }
+      }
+    },
+    "cuts": {
+      "liver_Axial_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_30_rot0_0_0": {
+        "n_loops": 2,
+        "n_points": 164
+      },
+      "liver_Coronal_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Axial_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_50_rot0_0_0": {
+        "n_loops": 1,
+        "n_points": 660
+      },
+      "liver_Coronal_50_rot0_0_0": {
+        "n_loops": 2,
+        "n_points": 155
+      },
+      "liver_Axial_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_70_rot0_0_0": {
+        "n_loops": 3,
+        "n_points": 908
+      },
+      "liver_Coronal_70_rot0_0_0": {
+        "n_loops": 2,
+        "n_points": 574
+      },
+      "liver_Axial_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Coronal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Axial_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Coronal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Axial_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Sagittal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "liver_Coronal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_30_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_50_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_70_rot0_0_0": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_30_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_50_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Axial_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Sagittal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      },
+      "vertebrae_T12_Coronal_70_rot10_25_-15": {
+        "n_loops": 0,
+        "n_points": 0
+      }
+    }
+  }
+}
