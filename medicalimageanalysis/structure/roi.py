@@ -754,23 +754,35 @@ class Roi(object):
 
             return pixel
 
-    def create_cluster_mesh(self, points=None, set_mesh=False):
+    def create_cluster_mesh(self, points=None, points_per_ml=None, min_points=2000, max_points=7000,
+                            complexity_weight=0.0, complexity_metric='compactness', min_multiplier=0.9,
+                            max_multiplier=1.1, max_tries=5, set_mesh=False):
         """
         Remesh the current surface to near-uniform triangles (pyacvd).
 
         Parameters
         ----------
-        points : int | None
-            Target number of points. If None, it is chosen from the mesh
-            volume and complexity.
-
+        points : int, optional
+            Fixed target number of points. Cannot be combined with ``points_per_ml``.
+        points_per_ml : float, optional
+            Volume-based target, see :meth:`compute_volume_points`. Only used when ``points`` is None.
+        min_points, max_points : int
+            Bounds on the volume-based target.
+        complexity_weight : float
+            Complexity scaling of the volume-based target. 0 (default) disables it.
+        complexity_metric : str
+            Metric passed to :meth:`complexity_score`.
+        min_multiplier, max_multiplier : float
+            Bounds on the complexity multiplier.
+        max_tries : int
+            Number of pyacvd attempts before fin pruning.
         set_mesh : bool
             If True, also replace `self.mesh` with the result.
 
         Returns
         -------
-        pv.PolyData
-            Clustered closed surface.
+        mesh : pyvista.PolyData
+            Clustered mesh (also stored in self.mesh). The path that produced it is stored in self.method.
 
         Examples
         --------
