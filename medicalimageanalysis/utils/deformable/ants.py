@@ -50,9 +50,12 @@ import io
 import os
 import tempfile
 
-import ants
 import numpy as np
-from ants.internal import get_lib_fn, get_pointer_string, process_arguments
+try:
+    import ants
+    from ants.internal import get_lib_fn, get_pointer_string, process_arguments
+except ImportError as error:
+    raise ImportError("DeformableANTs needs antspyx: pip install medicalimageanalysis[ants]") from error
 
 
 class DeformableANTs:

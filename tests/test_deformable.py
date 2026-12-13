@@ -11,6 +11,8 @@ Two parts:
 2. Registration (slow): real registrations of CT 04 onto CT 01 on the liver, starting from
    the ICP rigid matrix stored in reference/rigid.json (so rigid drift cannot leak in).
 """
+import importlib.util
+
 import numpy as np
 import pytest
 
@@ -48,12 +50,25 @@ CHECK_ROIS = ["liver", "spleen", "kidney_left"]
 RIGID_METHOD = "icp_point"                   # pre-alignment read from reference/rigid.json
 ANTS_PRESET = "antsRegistrationSyNQuick[so]" # quick SyN only: images are already rigidly aligned
 
+# antspyx is optional (it caps numpy < 2.4 and scipy < 1.16). Without it the 'ants' method is skipped in the tests,
+# so newer numpy / scipy can be tested. References must always be built with it.
+ANTS_AVAILABLE = importlib.util.find_spec("ants") is not None
+
 # Methods that must beat rigid-only on the driving ROI. Demons and B-spline currently do not on this data
 # (diagnose_deformable.py: worse even in the direct direction), so they are only regression-checked.
 MUST_IMPROVE = ["ants"]
 
 
 # ---------------------------------------------------------------- shared helpers
+
+def _available(method):
+    return method != "ants" or ANTS_AVAILABLE
+
+
+def _reference_methods(reference):
+    """The reference's registration results, minus methods that cannot run here (ants without antspyx)."""
+    return {method: r for method, r in reference[0]["registration"].items() if _available(method)}
+
 
 def _case_id(plane, fraction, angles, percent):
     return f"{plane}_{int(fraction * 100)}_rot{angles[0]}_{angles[1]}_{angles[2]}_p{percent}"
@@ -183,7 +198,7 @@ def build_registration(images):
     driving_mask, _, _ = _roi_frame(reference_image, DRIVING_ROI)
 
     summary, arrays = {}, {}
-    for method in METHODS:
+    for method in [m for m in METHODS if _available(m)]:
         deform = mia.Deformable(reference_name=reference_name, moving_name=moving_name, roi_names=[DRIVING_ROI],
                                 rigid_matrix=rigid, registration_name="test_" + method)
         if method == "ants":
@@ -219,6 +234,8 @@ def build_registration(images):
 
 
 def build_reference(images):
+    if not ANTS_AVAILABLE:
+        raise RuntimeError("antspyx is not installed: the deformable reference must include the 'ants' method")
     display, display_arrays = build_display(images)
     registration, registration_arrays = build_registration(images)
     return {"display": display, "registration": registration}, {**display_arrays, **registration_arrays}
@@ -322,11 +339,20 @@ def test_inverse_solve_residual(display_new):
 # ---------------------------------------------------------------- part 2 tests (slow)
 
 @pytest.mark.slow
+def test_ants_available():
+    """Shows up as skipped (with the reason) when antspyx is not installed, so a missing ANTs run is visible."""
+    if not ANTS_AVAILABLE:
+        pytest.skip("antspyx not installed: the 'ants' registration is not tested in this environment")
+
+
+@pytest.mark.slow
 def test_registration_fields(reference, registration_new):
-    assert sorted(registration_new[0]) == sorted(reference[0]["registration"])
-    registration_keys = sorted(key for key in reference[1] if key.startswith("registration_"))
+    methods = _reference_methods(reference)
+    assert sorted(registration_new[0]) == sorted(methods)
+    registration_keys = sorted(key for key in reference[1]
+                               if any(key.startswith("registration_mesh_" + m + "_") for m in methods))
     assert sorted(registration_new[1]) == registration_keys
-    for method, r in reference[0]["registration"].items():
+    for method, r in methods.items():
         n = registration_new[0][method]
         assert n["field_shape"] == r["field_shape"], method
         for key in ("mean", "p95", "max"):
@@ -342,7 +368,7 @@ def test_registration_fields(reference, registration_new):
 def test_registration_accuracy(reference, registration_new):
     """Fail only if a result got worse; better is fine."""
     failures = []
-    for method, r in reference[0]["registration"].items():
+    for method, r in _reference_methods(reference).items():
         for roi_name, rr in r["rois"].items():
             after = registration_new[0][method]["rois"][roi_name]["deformable_mm"]
             if after > rr["deformable_mm"] + DEFORM_SURFACE_ATOL_MM:
@@ -353,7 +379,7 @@ def test_registration_accuracy(reference, registration_new):
 @pytest.mark.slow
 def test_registration_warped_meshes(reference, registration_new):
     """Looser than the display meshes: iterative optimizers, consistent with FIELD_MAGNITUDE_ATOL_MM."""
-    for method, r in reference[0]["registration"].items():
+    for method, r in _reference_methods(reference).items():
         for roi_name, rr in r["rois"].items():
             _compare_mesh(method + " " + roi_name, registration_new[0][method]["rois"][roi_name]["mesh"], rr["mesh"],
                           registration_new[1], reference[1], "registration_mesh_" + method + "_" + roi_name,
@@ -371,6 +397,7 @@ def test_registration_improves_driving_roi(registration_new):
             report.append(line)
             if method in MUST_IMPROVE and roi_name == DRIVING_ROI and r["deformable_mm"] >= r["rigid_mm"]:
                 failures.append(line)
+    report += [f"{method}: not run (antspyx not installed)" for method in MUST_IMPROVE if not _available(method)]
     print("\n".join(report))
     assert not failures, "\n" + "\n".join(failures)
 
