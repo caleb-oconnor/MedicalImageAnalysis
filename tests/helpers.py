@@ -395,6 +395,54 @@ def surface_distance(points_a, faces_a, points_b, faces_b):
     return float(d.mean()), float(np.percentile(d, 95))
 
 
+# ---------------------------------------------------------------- checks that report every failure
+
+def check_close(failures, label, new, reference, rtol=0.0, atol=0.0):
+    """Append a readable message to failures if new is not within atol + rtol * |reference| of reference.
+
+    Lets a test collect every case that is off and fail once at the end, instead of stopping at the first.
+    """
+    n = np.asarray(new, dtype=float).ravel()
+    r = np.asarray(reference, dtype=float).ravel()
+    if n.shape != r.shape:
+        failures.append(f"{label}: shape {n.shape} vs reference {r.shape}")
+        return
+    excess = np.abs(n - r) - (atol + rtol * np.abs(r))
+    if np.any(excess > 0):
+        i = int(np.argmax(excess))
+        change = f" ({n[i] / r[i] - 1:+.2%})" if r[i] else ""
+        failures.append(f"{label}: {n[i]:.6g} vs reference {r[i]:.6g}{change}")
+
+
+def check_at_most(failures, label, value, limit, unit=""):
+    if value > limit:
+        failures.append(f"{label}: {value:.3f}{unit} > {limit}{unit}")
+
+
+def non_triangle_cells(mesh):
+    """Number of cells in a PolyData that are not triangles (lines, vertices, strips, quads, polygons)."""
+    if mesh.n_cells == 0:
+        return 0
+    return int(np.count_nonzero(np.asarray(mesh.cast_to_unstructured_grid().celltypes) != 5))   # 5 = VTK_TRIANGLE
+
+
+def extract_outer_surface(mesh):
+    """mesh.extract_surface() with the same algorithm on old and new PyVista.
+
+    Newer PyVista warns that the default algorithm will change from 'dataset_surface' (a different result); older
+    PyVista has no algorithm option and always uses 'dataset_surface'.
+    """
+    import inspect
+
+    if "algorithm" in inspect.signature(mesh.extract_surface).parameters:
+        return mesh.extract_surface(algorithm="dataset_surface")
+    return mesh.extract_surface()
+
+
+def assert_no_failures(failures):
+    assert not failures, f"\n{len(failures)} failure(s):\n" + "\n".join(failures)
+
+
 # ---------------------------------------------------------------- reference I/O
 
 def load_reference(name):

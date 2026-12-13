@@ -101,6 +101,8 @@ import pytetwild
 import numpy as np
 import pyvista as pv
 
+from .surface import points_inside
+
 
 @contextmanager
 def _in_temp_dir():
@@ -473,7 +475,7 @@ class Volume(object):
         labels = np.full(cloud.n_points, -1, dtype=np.int32)
         best_volume = np.full(cloud.n_points, np.inf)
         for index, surface in enumerate(self.surface_meshes):
-            inside = cloud.select_enclosed_points(surface, check_surface=False)['SelectedPoints'].astype(bool)
+            inside = points_inside(cloud, surface)
             surface_volume = abs(surface.volume)
             take = inside & (surface_volume < best_volume)
             labels[take] = index

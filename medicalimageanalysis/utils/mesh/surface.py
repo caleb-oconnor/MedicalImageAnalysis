@@ -104,7 +104,43 @@ def _ensure_polydata(mesh):
         except Exception:
             raise TypeError(f"mesh must be a pyvista dataset, got {type(mesh).__name__}") from None
 
-    return mesh if isinstance(mesh, pv.PolyData) else mesh.extract_surface()
+    return extract_outer_surface(mesh)
+
+
+def extract_outer_surface(mesh):
+    """mesh.extract_surface() with the same algorithm on old and new PyVista ('dataset_surface').
+
+    Newer PyVista warns its default will change to a different algorithm; older PyVista has no option.
+    """
+    import inspect
+
+    if 'algorithm' in inspect.signature(mesh.extract_surface).parameters:
+        return mesh.extract_surface(algorithm='dataset_surface')
+    return mesh.extract_surface()
+
+
+def points_inside(points, surface, tolerance=0.001):
+    """Which points lie inside a closed surface, as a bool array. Same result on old and new PyVista.
+
+    select_interior_points' default method ('signed_distance') labels points near the surface differently;
+    method='cell_locator' gives exactly the old select_enclosed_points labels.
+
+    Examples
+    --------
+    >>> import pyvista as pv
+    >>> points_inside([[0, 0, 0], [2, 0, 0]], pv.Sphere(radius=1)).tolist()
+    [True, False]
+    """
+    if isinstance(points, pv.DataSet):
+        cloud = pv.PolyData(np.asarray(points.points, dtype=np.float64))
+    else:
+        cloud = pv.PolyData(np.asarray(points, dtype=np.float64).reshape(-1, 3))
+    if hasattr(cloud, 'select_interior_points'):
+        result = cloud.select_interior_points(surface, method='cell_locator', check_surface=False,
+                                              locator_tolerance=tolerance)
+        return np.asarray(result['selected_points']).astype(bool)
+    result = cloud.select_enclosed_points(surface, tolerance=tolerance, check_surface=False)
+    return np.asarray(result['SelectedPoints']).astype(bool)
 
 
 class Refinement(object):
@@ -186,7 +222,7 @@ class Refinement(object):
 
             faces = faces[~dangling]
 
-        return pv.PolyData.from_regular_faces(mesh.points, faces).clean()
+        return Refinement._tidy(pv.PolyData.from_regular_faces(mesh.points, faces).clean())
 
     @staticmethod
     def _tidy(mesh):
@@ -366,7 +402,7 @@ class Refinement(object):
         if metric != 'compactness':
             raise ValueError(f'Unsupported complexity metric: {metric}')
 
-        mesh = self.mesh.triangulate().clean()
+        mesh = Refinement._tidy(self.mesh.triangulate().clean())
         area = max(float(abs(mesh.area)), 1e-8)
         volume = max(float(abs(mesh.volume)), 1e-8)
 
@@ -502,7 +538,7 @@ class Refinement(object):
         1.138
         """
 
-        mesh = self.mesh.triangulate().clean()
+        mesh = Refinement._tidy(self.mesh.triangulate().clean())
         edges = mesh.extract_all_edges()
 
         return float(np.mean(edges.compute_cell_sizes(length=True)['Length']))
@@ -656,10 +692,10 @@ def component_overlap(components_1, components_2, min_distance=0):
             surface_intersection = surf1.intersection(surf2)[0].n_cells > 0
 
             inside2 = surf2.select_enclosed_points(pv.PolyData(c1.points), tolerance=1e-5, check_surface=False)
-            frac1_in_2 = (inside2['SelectedPoints'] > 0).mean()
+            frac1_in_2 = points_inside(c1, surf2, tolerance=1e-5).mean()
 
             inside1 = surf1.select_enclosed_points(pv.PolyData(c2.points), tolerance=1e-5, check_surface=False)
-            frac2_in_1 = (inside1['SelectedPoints'] > 0).mean()
+            frac2_in_1 = points_inside(c2, surf1, tolerance=1e-5).mean()
 
             if surface_intersection or frac1_in_2 > 0 or frac2_in_1 > 0:
                 matches += [{'Components_1': ii, 'Components_2': jj, 'distance_mm': 0}]
@@ -744,5 +780,5 @@ def only_main_component(mesh):
 
     idx = int(np.argmax([m.n_points for m in multi_block]))
 
-    return multi_block[idx].extract_surface()
+    return extract_outer_surface(multi_block[idx])
 

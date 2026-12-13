@@ -56,6 +56,8 @@ import vtk
 import numpy as np
 import pyvista as pv
 
+from .surface import extract_outer_surface
+
 
 class MeshSlicer:
     """
@@ -138,7 +140,7 @@ class MeshSlicer:
         if surface_mesh:
             self.mesh = mesh
         else:
-            self.mesh = mesh.extract_surface() if hasattr(mesh, "extract_surface") else mesh
+            self.mesh = extract_outer_surface(mesh)
         self.plane = vtk.vtkPlane()
 
         self.cutter = vtk.vtkPlaneCutter()
@@ -264,7 +266,7 @@ class MeshSlicer:
         if surface_mesh:
             mesh = new_mesh
         else:
-            mesh = new_mesh.extract_surface() if hasattr(new_mesh, "extract_surface") else new_mesh
+            mesh = extract_outer_surface(new_mesh) if hasattr(new_mesh, "extract_surface") else new_mesh
 
         self.mesh = mesh
         self.cutter.SetInputData(mesh)

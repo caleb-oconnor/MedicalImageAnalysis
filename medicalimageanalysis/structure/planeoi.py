@@ -69,6 +69,7 @@ import pyvista as pv
 
 from .roi import random_color
 from ..data import Data
+from ..utils.mesh.surface import extract_outer_surface
 
 
 class PlaneOI(object):
@@ -191,7 +192,7 @@ class PlaneOI(object):
 
         result = mesh.clip(normal=normal, origin=origin, invert=False)
         if not isinstance(result, pv.PolyData):
-            result = result.extract_surface()
+            result = extract_outer_surface(result)
 
         return result
 

@@ -82,6 +82,7 @@ from scipy.spatial.transform import Rotation
 from ..utils.rigid.icp import ICP
 from ..utils.rigid.simpleitk import RigidITK
 from ..data import Data
+from ..utils.mesh.surface import extract_outer_surface
 
 
 @dataclass
@@ -402,8 +403,8 @@ class Rigid(object):
             return meshes[0]
 
         merged = pv.merge(meshes, merge_points=False)
-        # ICP requires PolyData; older pyvista versions return an UnstructuredGrid from merge.
-        return merged if isinstance(merged, pv.PolyData) else merged.extract_surface()
+
+        return extract_outer_surface(merged)
 
     def _oriented(self, combined, moved_side):
         """reference -> moving matrix to the matrix that carries moved_side's world onto the other side's world."""

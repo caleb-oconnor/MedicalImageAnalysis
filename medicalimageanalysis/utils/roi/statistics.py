@@ -58,6 +58,8 @@ import pyvista as pv
 from scipy.spatial import ConvexHull
 from shapely.geometry import LineString, Polygon
 
+from ..mesh.surface import points_inside
+
 
 def contour_longest_distance(contours, exact=False):
     """
@@ -250,12 +252,7 @@ def mesh_longest_distance(mesh, mode='all', array_shape=None, origin=None, spaci
             t = np.linspace(0, 1, n_line_samples)
             seg = p1 + (p2 - p1) * t[:, None]
             cloud = pv.PolyData(seg)
-            if hasattr(cloud, 'select_interior_points'):
-                r = cloud.select_interior_points(mesh, method='cell_locator', locator_tolerance=1e-6)
-                inside = r['selected_points'].all()
-            else:
-                r = cloud.select_enclosed_points(mesh, tolerance=1e-6)
-                inside = r['SelectedPoints'].view(bool).all()
+            inside = points_inside(cloud, mesh, tolerance=1e-6).all()
             if inside:
                 return float(dists[k])
 
