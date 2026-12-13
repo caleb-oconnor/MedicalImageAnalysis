@@ -10,7 +10,8 @@ import pytest
 from helpers import (CUT_DIST_MEAN_MM, CUT_DIST_P95_MM, CUT_LENGTH_RTOL, CUT_POINTS_RTOL, DISCRETE_SHELL_MM,
                      MASK_BBOX_ATOL_PX, MASK_CENTROID_ATOL_PX, MASK_SLICE_PROFILE_RTOL, MASK_VOXEL_RTOL,
                      MESH_AREA_RTOL, MESH_BOUNDS_ATOL_MM, MESH_DIST_MEAN_MM, MESH_DIST_P95_MM, MESH_POINTS_RTOL,
-                     MESH_VOLUME_RTOL, REFERENCE_UID, SECOND_UID, SMOOTH_SHELL_MM, get_roi, line_segments, load_arrays,
+                     MESH_VOLUME_RTOL, REFERENCE_UID, SECOND_UID, SMOOTH_SHELL_MM, assert_no_failures, check_at_most,
+                     check_close, get_roi, non_triangle_cells, line_segments, load_arrays,
                      load_reference, mesh_faces, pivot, roi_slice_position, rotation_matrix, segment_distance,
                      surface_distance)
 
@@ -57,6 +58,7 @@ def _mesh_summary(mesh):
         "volume": float(mesh.volume),
         "bounds": [float(v) for v in mesh.bounds],
         "open_edges": int(mesh.n_open_edges),
+        "non_triangles": non_triangle_cells(mesh),
     }
 
 
@@ -155,36 +157,49 @@ def test_masks(reference, new):
 
 
 def test_meshes(reference, new):
+    """Every mesh variant vs the reference. Reports every failing mesh at once."""
+    failures = []
     for key, ref in reference[0].items():
         assert sorted(new[0][key]["meshes"]) == sorted(ref["meshes"]), key
         for variant, r in ref["meshes"].items():
             n = new[0][key]["meshes"][variant]
             label = key + " " + variant
-            np.testing.assert_allclose(n["n_points"], r["n_points"], rtol=MESH_POINTS_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["area"], r["area"], rtol=MESH_AREA_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["volume"], r["volume"], rtol=MESH_VOLUME_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["bounds"], r["bounds"], atol=MESH_BOUNDS_ATOL_MM, err_msg=label)
+            check_close(failures, label + " n_points", n["n_points"], r["n_points"], rtol=MESH_POINTS_RTOL)
+            check_close(failures, label + " area", n["area"], r["area"], rtol=MESH_AREA_RTOL)
+            check_close(failures, label + " volume", n["volume"], r["volume"], rtol=MESH_VOLUME_RTOL)
+            check_close(failures, label + " bounds", n["bounds"], r["bounds"], atol=MESH_BOUNDS_ATOL_MM)
 
             array_key = key + "_mesh_" + variant
             mean, p95 = surface_distance(new[1][array_key], new[1][array_key + "_faces"],
                                          reference[1][array_key], reference[1][array_key + "_faces"])
-            assert mean <= MESH_DIST_MEAN_MM, f"{label}: mean surface distance {mean:.3f} mm"
-            assert p95 <= MESH_DIST_P95_MM, f"{label}: 95th percentile surface distance {p95:.3f} mm"
+            check_at_most(failures, label + " mean surface distance", mean, MESH_DIST_MEAN_MM, " mm")
+            check_at_most(failures, label + " p95 surface distance", p95, MESH_DIST_P95_MM, " mm")
+    assert_no_failures(failures)
 
 
 def test_mesh_cuts(reference, new):
+    """Every contour cut vs the reference. Reports every failing cut at once."""
+    failures = []
     for key, ref in reference[0].items():
         for case, r in ref["cuts"].items():
             n = new[0][key]["cuts"][case]
             label = key + " " + case
-            np.testing.assert_allclose(n["n_points"], r["n_points"], rtol=CUT_POINTS_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["length"], r["length"], rtol=CUT_LENGTH_RTOL, err_msg=label)
+            check_close(failures, label + " n_points", n["n_points"], r["n_points"], rtol=CUT_POINTS_RTOL)
+            check_close(failures, label + " length", n["length"], r["length"], rtol=CUT_LENGTH_RTOL)
 
             array_key = key + "_cut_" + case
             mean, p95 = segment_distance(new[1][array_key], new[1][array_key + "_segments"],
                                          reference[1][array_key], reference[1][array_key + "_segments"], dim=3)
-            assert mean <= CUT_DIST_MEAN_MM, f"{label}: mean contour distance {mean:.3f} mm"
-            assert p95 <= CUT_DIST_P95_MM, f"{label}: 95th percentile contour distance {p95:.3f} mm"
+            check_at_most(failures, label + " mean contour distance", mean, CUT_DIST_MEAN_MM, " mm")
+            check_at_most(failures, label + " p95 contour distance", p95, CUT_DIST_P95_MM, " mm")
+    assert_no_failures(failures)
+
+
+def test_meshes_all_triangles(new):
+    """No reference needed: every mesh should hold triangles only (stray lines / vertices break area and volume)."""
+    failures = [f"{key} {variant}: {m['non_triangles']} non-triangle cells of {m['n_cells']}"
+                for key, entry in new[0].items() for variant, m in entry["meshes"].items() if m["non_triangles"]]
+    assert_no_failures(failures)
 
 
 def test_meshes_closed(new):

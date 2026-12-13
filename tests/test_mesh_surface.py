@@ -11,7 +11,8 @@ import pytest
 
 from helpers import (MESH_AREA_RTOL, MESH_BOUNDS_ATOL_MM, MESH_DIST_MEAN_MM, MESH_DIST_P95_MM, MESH_POINTS_RTOL,
                      MESH_VOLUME_RTOL, POINT_COUNT_RTOL, REFERENCE_UID, SCORE_RTOL, SECOND_UID,
-                     SPHERE_COMPLEXITY_ATOL, get_roi, load_arrays, load_reference, mesh_faces, surface_distance)
+                     SPHERE_COMPLEXITY_ATOL, assert_no_failures, check_at_most, check_close, get_roi,
+                     non_triangle_cells, load_arrays, load_reference, mesh_faces, surface_distance)
 
 REFERENCE_NAME = "mesh_surface"
 
@@ -32,7 +33,8 @@ def _refinement(mesh):
 
 def _mesh_summary(mesh, defects):
     return {"n_points": int(mesh.n_points), "n_cells": int(mesh.n_cells), "area": float(mesh.area),
-            "volume": float(mesh.volume), "bounds": [float(v) for v in mesh.bounds], "defects": int(defects)}
+            "volume": float(mesh.volume), "bounds": [float(v) for v in mesh.bounds], "defects": int(defects),
+            "non_triangles": non_triangle_cells(mesh)}
 
 
 def _scores(base):
@@ -122,30 +124,47 @@ def test_same_cases(reference, new):
 
 
 def test_scores(reference, new):
+    """Reports every failing score at once."""
+    failures = []
     for key, ref in reference[0].items():
         r, n = ref["scores"], new[0][key]["scores"]
         for name in ("complexity", "mean_edge_length", "point_percentage"):
-            np.testing.assert_allclose(n[name], r[name], rtol=SCORE_RTOL, err_msg=key + " " + name)
+            check_close(failures, key + " " + name, n[name], r[name], rtol=SCORE_RTOL)
         for name in ("points", "volume_points", "volume_points_weighted"):
-            np.testing.assert_allclose(n[name], r[name], rtol=POINT_COUNT_RTOL, err_msg=key + " " + name)
-        assert n["defects"] == r["defects"], key
+            check_close(failures, key + " " + name, n[name], r[name], rtol=POINT_COUNT_RTOL)
+        if n["defects"] != r["defects"]:
+            failures.append(f"{key} defects: {n['defects']} vs reference {r['defects']}")
+    assert_no_failures(failures)
 
 
 def test_output_meshes(reference, new):
+    """Every output mesh vs the reference. Reports every failing mesh at once."""
+    failures = []
     for key, ref in reference[0].items():
         for variant, r in ref["outputs"].items():
             n = new[0][key]["outputs"][variant]
             label = key + " " + variant
-            np.testing.assert_allclose(n["n_points"], r["n_points"], rtol=MESH_POINTS_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["area"], r["area"], rtol=MESH_AREA_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["volume"], r["volume"], rtol=MESH_VOLUME_RTOL, err_msg=label)
-            np.testing.assert_allclose(n["bounds"], r["bounds"], atol=MESH_BOUNDS_ATOL_MM, err_msg=label)
+            check_close(failures, label + " n_points", n["n_points"], r["n_points"], rtol=MESH_POINTS_RTOL)
+            check_close(failures, label + " area", n["area"], r["area"], rtol=MESH_AREA_RTOL)
+            check_close(failures, label + " volume", n["volume"], r["volume"], rtol=MESH_VOLUME_RTOL)
+            check_close(failures, label + " bounds", n["bounds"], r["bounds"], atol=MESH_BOUNDS_ATOL_MM)
 
             array_key = key + "_" + variant
             mean, p95 = surface_distance(new[1][array_key], new[1][array_key + "_faces"],
                                          reference[1][array_key], reference[1][array_key + "_faces"])
-            assert mean <= MESH_DIST_MEAN_MM, f"{label}: mean surface distance {mean:.3f} mm"
-            assert p95 <= MESH_DIST_P95_MM, f"{label}: 95th percentile surface distance {p95:.3f} mm"
+            check_at_most(failures, label + " mean surface distance", mean, MESH_DIST_MEAN_MM, " mm")
+            check_at_most(failures, label + " p95 surface distance", p95, MESH_DIST_P95_MM, " mm")
+    assert_no_failures(failures)
+
+
+def test_outputs_all_triangles(new):
+    """No reference needed: base and output meshes should hold triangles only."""
+    failures = []
+    for key, entry in new[0].items():
+        meshes = {"base": entry["base"], **entry["outputs"]}
+        failures += [f"{key} {variant}: {m['non_triangles']} non-triangle cells of {m['n_cells']}"
+                     for variant, m in meshes.items() if m["non_triangles"]]
+    assert_no_failures(failures)
 
 
 def test_cluster_outputs_clean(new):
@@ -158,16 +177,30 @@ def test_cluster_outputs_clean(new):
     assert not failures, "\n" + "\n".join(failures)
 
 
+PRUNE_AREA_RTOL = 1e-6          # prune_fins on a closed surface may only drop zero-area (collapsed) triangles
+
+
 def test_smooth_and_prune_keep_topology(new):
-    """No reference needed: smooth keeps the point count; prune_fins on a closed surface removes nothing."""
-    failures = []
+    """No reference needed: smooth keeps the point count. prune_fins on a closed surface removes no real faces: it may
+    drop triangles that collapsed when duplicate points were merged (zero area), but never more cells than it had or
+    any surface area."""
+    failures, report = [], []
     for key, entry in new[0].items():
-        base = entry["base"]
+        base, pruned = entry["base"], entry["outputs"]["prune_fins"]
         if entry["outputs"]["smooth"]["n_points"] != base["n_points"]:
             failures.append(f"{key} smooth: {base['n_points']} -> {entry['outputs']['smooth']['n_points']} points")
-        if base["defects"] == 0 and entry["outputs"]["prune_fins"]["n_cells"] != base["n_cells"]:
-            failures.append(f"{key} prune_fins: {base['n_cells']} -> {entry['outputs']['prune_fins']['n_cells']} cells")
-    assert not failures, "\n" + "\n".join(failures)
+        if base["defects"] != 0:
+            continue
+        removed = base["n_cells"] - pruned["n_cells"]
+        area_change = abs(pruned["area"] / base["area"] - 1)
+        if removed:
+            report.append(f"{key} prune_fins: removed {removed} collapsed triangles (area change {area_change:.1e})")
+        if removed < 0 or area_change > PRUNE_AREA_RTOL:
+            failures.append(f"{key} prune_fins: {base['n_cells']} -> {pruned['n_cells']} cells, "
+                            f"area changed {area_change:.2e}")
+    if report:
+        print("\n".join(report))
+    assert_no_failures(failures)
 
 
 def test_complexity_score_shapes():
