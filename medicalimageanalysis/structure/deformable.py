@@ -78,6 +78,7 @@ Structure:
     - _solve_field: numba helper, solves r + ratio * dvf(r) = a for one point (the "solve" case above).
     - DeformableSide: image id, frame, registration surface and Model used for one side. Built by Deformable.
     - DeformableVisual: display settings (opacity, DVF overlay, default deformation percent).
+    - RoiDict: dict keyed by ROI id that also accepts ROI names (``Deformable.roi``).
     - Deformable: DVF, rigid pre-alignment, registration (one call for SimpleITK / Elastix / ANTs), display, ROI
       warping and saving.
 
@@ -382,6 +383,57 @@ class DeformableVisual:
     percent: float = 100.0
 
 
+class RoiDict(dict):
+    """Dict keyed by permanent ROI id that also accepts the ROI's user name, so ``deform.roi['Liver']`` and
+    ``deform.roi[roi_id]`` return the same mesh. Keys are always stored as ids (iteration, ``keys()`` and saving see
+    ids only), so renaming an ROI never breaks the lookup.
+
+    Examples
+    --------
+    >>> import medicalimageanalysis as mia
+    >>> deform = mia.Data.deformable['DVF_CT 01_CBCT 01']
+    >>> liver = deform.roi['Liver']
+    >>> liver = deform.roi[mia.Data.get_roi_id('Liver')]
+    >>> 'Liver' in deform.roi
+    True
+    """
+
+    @staticmethod
+    def _key(key):
+        """ROI name -> id; ids (int / numpy integer) pass through unchanged."""
+        if isinstance(key, str):
+            return Data.get_roi_id(key)
+        return key
+
+    def __contains__(self, key):
+        if isinstance(key, str) and not Data.has_roi(key):
+            return False
+        return dict.__contains__(self, self._key(key))
+
+    def __delitem__(self, key):
+        dict.__delitem__(self, self._key(key))
+
+    def __getitem__(self, key):
+        return dict.__getitem__(self, self._key(key))
+
+    def __setitem__(self, key, value):
+        dict.__setitem__(self, self._key(key), value)
+
+    def get(self, key, default=None):
+        """Like dict.get, by ROI name or id. An unknown name returns default."""
+        if isinstance(key, str) and not Data.has_roi(key):
+            return default
+        return dict.get(self, self._key(key), default)
+
+    def pop(self, key, *default):
+        """Like dict.pop, by ROI name or id."""
+        if isinstance(key, str) and not Data.has_roi(key):
+            if default:
+                return default[0]
+            raise KeyError(key)
+        return dict.pop(self, self._key(key), *default)
+
+
 class Deformable(object):
     """Deformable registration between the frames of reference of a reference and a moving image: the moving image is
     deformed onto the reference by a DVF on top of a rigid pre-alignment.
@@ -434,9 +486,10 @@ class Deformable(object):
         Default ROIs guiding :meth:`compute_registration`.
     visual : DeformableVisual
         Display settings, including the default deformation ``percent``.
-    roi : dict
+    roi : RoiDict
         ROI id -> moving ROI mesh deformed into the reference world at ``visual.percent``, for the 3D view (built by
-        :meth:`update_rois`). The 2D views use :meth:`compute_mesh_slice` instead.
+        :meth:`update_rois`). Indexed by ROI name or id (``deform.roi['Liver']``); keys are stored as ids. The 2D
+        views use :meth:`compute_mesh_slice` instead.
 
     Examples
     --------
@@ -466,7 +519,7 @@ class Deformable(object):
         self.reference = DeformableSide(reference_id, Data.frame_of(reference_id), reference_meshes)
         self.moving = DeformableSide(moving_id, Data.frame_of(moving_id), moving_meshes)
         self.roi_ids = None if roi_names is None else [Data.get_roi_id(roi) for roi in self._as_list(roi_names)]
-        self.roi = dict.fromkeys(Data.roi_ids())
+        self.roi = RoiDict.fromkeys(Data.roi_ids())
         self.local_uid = generate_uid() if local_uid is None else local_uid
 
         if dvf_matrix is not None and not np.allclose(dvf_matrix, np.identity(3), atol=1e-3):
@@ -1677,7 +1730,7 @@ class Deformable(object):
         >>> deform = mia.Data.deformable['DVF_CT 01_CBCT 01']
         >>> deform.update_rois()
         >>> deform.update_rois('Liver')
-        >>> liver_on_ct = deform.roi[mia.Data.get_roi_id('Liver')]
+        >>> liver_on_ct = deform.roi['Liver']
         """
         only_id = None if roi_name is None else Data.get_roi_id(roi_name)
         roi_ids = Data.roi_ids()
