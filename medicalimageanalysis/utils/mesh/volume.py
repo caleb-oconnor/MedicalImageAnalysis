@@ -621,7 +621,7 @@ class Volume(object):
     def create(self, edge_length_fac=0.05, edge_length_abs=None, region_edge_lengths=None, optimize=True,
                simplify=True, epsilon=1e-3, stop_energy=10.0, coarsen=False, num_threads=0, num_opt_iter=80,
                loglevel=6, quiet=False, disable_filtering=False, sizing_field=None, sizing_field_scalars=None,
-               bg_vertices=None, bg_tets=None, bg_values=None, isolate=True, retries=2):
+               bg_vertices=None, bg_tets=None, bg_values=None, isolate=False, retries=2):
         """
         Generate one conforming tetrahedral mesh from all surface meshes.
 
