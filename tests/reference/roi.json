@@ -197,7 +197,8 @@
           -324.0999278941923,
           -156.1001029968262
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 2965,
@@ -212,7 +213,8 @@
           -324.0964829565555,
           -156.1330967695499
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 2205,
@@ -227,7 +229,8 @@
           -324.09793695497456,
           -156.19185098391065
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 24415,
@@ -242,7 +245,8 @@
           -324.1158142089844,
           -156.10009765625
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 24415,
@@ -257,7 +261,8 @@
           -324.106180387035,
           -156.10009765625
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_interp": {
         "n_points": 48824,
@@ -272,7 +277,8 @@
           -324.0999278941923,
           -156.1001029968262
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 132798,
@@ -287,7 +293,8 @@
           -324.1000061035156,
           -156.10000610351562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 132798,
@@ -302,7 +309,8 @@
           -325.2476806640625,
           -157.86953735351562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -578,7 +586,8 @@
           -237.09997350094056,
           -171.10003719329836
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -593,7 +602,8 @@
           -237.0999720858453,
           -171.10005520480343
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1823,
@@ -608,7 +618,8 @@
           -237.09996531972266,
           -171.10004692687482
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 16645,
@@ -623,7 +634,8 @@
           -237.09994506835938,
           -171.0928192138672
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 16645,
@@ -638,7 +650,8 @@
           -237.0999734238495,
           -171.09556473937883
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 31094,
@@ -653,7 +666,8 @@
           -237.10000610351562,
           -171.10000610351562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 31094,
@@ -668,7 +682,8 @@
           -238.05160522460938,
           -171.35195922851562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -944,7 +959,8 @@
           -336.09987659004184,
           -228.1000343322754
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -959,7 +975,8 @@
           -336.0871931795859,
           -228.10005150220647
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1862,
@@ -974,7 +991,8 @@
           -336.09978820822795,
           -228.10004291967059
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 17337,
@@ -989,7 +1007,8 @@
           -336.0997619628906,
           -228.09779357910156
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 17337,
@@ -1004,7 +1023,8 @@
           -336.0997619628906,
           -228.09983030338012
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 28480,
@@ -1019,7 +1039,8 @@
           -336.1000061035156,
           -228.10000610351562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 28480,
@@ -1034,7 +1055,8 @@
           -336.1110534667969,
           -228.4965362548828
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -1310,7 +1332,8 @@
           -366.0999722799685,
           -114.10000858306887
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -1325,7 +1348,8 @@
           -366.0999651646098,
           -114.10000858306887
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 2090,
@@ -1340,7 +1364,8 @@
           -366.0999605083973,
           -114.10000982142209
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 21850,
@@ -1355,7 +1380,8 @@
           -366.10198974609375,
           -114.09915161132812
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 21850,
@@ -1370,7 +1396,8 @@
           -366.1058001040955,
           -114.09966406381831
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 23734,
@@ -1385,7 +1412,8 @@
           -366.1000061035156,
           -114.0999984741211
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 23734,
@@ -1400,7 +1428,8 @@
           -367.6812438964844,
           -114.09712982177734
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -1676,7 +1705,8 @@
           -264.0999150619897,
           -210.10008296966555
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -1691,7 +1721,8 @@
           -264.0998930403654,
           -210.1001283830916
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1792,
@@ -1706,7 +1737,8 @@
           -264.09631066328416,
           -210.1000903982833
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 16049,
@@ -1721,7 +1753,8 @@
           -264.1029357910156,
           -210.1000213623047
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 16049,
@@ -1736,7 +1769,8 @@
           -264.10279402486,
           -210.10009042525596
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 12852,
@@ -1751,7 +1785,8 @@
           -264.1000061035156,
           -210.10000610351562
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 12852,
@@ -1766,7 +1801,8 @@
           -264.56494140625,
           -211.17251586914062
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -2031,7 +2067,8 @@
           -478.99999672222975,
           -343.0000305175781
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 2999,
@@ -2046,7 +2083,8 @@
           -478.999996613269,
           -343.2836222993551
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 2401,
@@ -2061,7 +2099,8 @@
           -478.9999965382636,
           -343.1171183207247
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 27763,
@@ -2076,7 +2115,8 @@
           -479.0053405761719,
           -343.0000305175781
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 27763,
@@ -2091,7 +2131,8 @@
           -479.00607027346894,
           -343.00006103515625
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_interp": {
         "n_points": 55524,
@@ -2106,7 +2147,8 @@
           -478.99999672222975,
           -343.0000305175781
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 114320,
@@ -2121,7 +2163,8 @@
           -479.0,
           -343.0
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 114320,
@@ -2136,7 +2179,8 @@
           -480.7650451660156,
           -344.0431823730469
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -2401,7 +2445,8 @@
           -410.99998611522733,
           -347.000057220459
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -2416,7 +2461,8 @@
           -410.9999824742517,
           -347.13696470660557
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1928,
@@ -2431,7 +2477,8 @@
           -410.99998543543137,
           -347.0812194088273
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 18584,
@@ -2446,7 +2493,8 @@
           -411.0057678222656,
           -346.9994201660156
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 18584,
@@ -2461,7 +2509,8 @@
           -411.003867612755,
           -346.9994219233412
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 29086,
@@ -2476,7 +2525,8 @@
           -411.0,
           -347.0
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 29086,
@@ -2491,7 +2541,8 @@
           -412.38482666015625,
           -348.5644226074219
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -2756,7 +2807,8 @@
           -478.99999147175095,
           -401.0000648498535
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -2771,7 +2823,8 @@
           -478.9999913665791,
           -401.00007340820656
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1924,
@@ -2786,7 +2839,8 @@
           -478.9999910783389,
           -401.2593167936989
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 18512,
@@ -2801,7 +2855,8 @@
           -479.0047607421875,
           -400.9964294433594
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 18512,
@@ -2816,7 +2871,8 @@
           -479.004796451711,
           -400.99848957360723
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 23888,
@@ -2831,7 +2887,8 @@
           -479.0,
           -401.0
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 23888,
@@ -2846,7 +2903,8 @@
           -480.705078125,
           -402.9372253417969
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -3111,7 +3169,8 @@
           -478.99998698249783,
           -253.00001525878906
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -3126,7 +3185,8 @@
           -478.99998642038366,
           -253.00001525878906
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 2153,
@@ -3141,7 +3201,8 @@
           -478.9999843871052,
           -253.00001525878906
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 23172,
@@ -3156,7 +3217,8 @@
           -479.0018310546875,
           -252.9891357421875
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 23172,
@@ -3171,7 +3233,8 @@
           -479.0044223751547,
           -252.99200738444173
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 38400,
@@ -3186,7 +3249,8 @@
           -479.0,
           -253.0
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 38400,
@@ -3201,7 +3265,8 @@
           -480.7695007324219,
           -253.64610290527344
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {
@@ -3466,7 +3531,8 @@
           -428.99992750582896,
           -379.00022315979004
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_3000": {
         "n_points": 3000,
@@ -3481,7 +3547,8 @@
           -428.99986555619415,
           -379.71459596073277
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "cluster_auto": {
         "n_points": 1907,
@@ -3496,7 +3563,8 @@
           -428.79808919963364,
           -379.18187049368703
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "decimate_50": {
         "n_points": 18184,
@@ -3511,7 +3579,8 @@
           -429.000244140625,
           -379.0002136230469
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "mesh_r50": {
         "n_points": 18184,
@@ -3526,7 +3595,8 @@
           -429.0001983125047,
           -379.0002136230469
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "discrete": {
         "n_points": 12750,
@@ -3541,7 +3611,8 @@
           -429.0,
           -379.0
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       },
       "display": {
         "n_points": 12750,
@@ -3556,7 +3627,8 @@
           -429.6363220214844,
           -381.4273376464844
         ],
-        "open_edges": 0
+        "open_edges": 0,
+        "non_triangles": 0
       }
     },
     "cuts": {

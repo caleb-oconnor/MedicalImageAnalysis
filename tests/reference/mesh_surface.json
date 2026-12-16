@@ -13,7 +13,8 @@
         -324.0999278941923,
         -156.1001029968262
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.5297600673658185,
@@ -39,6 +40,7 @@
           -156.19185098391065
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd+prune_fins(try 0, 6 defects)"
       },
       "cluster_per_ml": {
@@ -55,6 +57,7 @@
           -156.36982155134328
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd+prune_fins(try 0, 10 defects)"
       },
       "cluster_per_ml_weighted": {
@@ -71,6 +74,7 @@
           -156.36982155134328
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd+prune_fins(try 0, 10 defects)"
       },
       "decimate_50": {
@@ -87,6 +91,7 @@
           -156.10009765625
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -103,11 +108,12 @@
           -159.21406438993648
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
         "n_points": 48819,
-        "n_cells": 97636,
+        "n_cells": 97628,
         "area": 121866.48258160206,
         "volume": 2114293.369287711,
         "bounds": [
@@ -118,7 +124,8 @@
           -324.0999278941923,
           -156.1001029968262
         ],
-        "defects": -1,
+        "defects": 2,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -137,7 +144,8 @@
         -237.09997350094056,
         -171.10003719329836
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.35671520165354065,
@@ -163,6 +171,7 @@
           -171.10004692687482
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -179,6 +188,7 @@
           -171.10005257199683
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd(retry 1)"
       },
       "cluster_per_ml_weighted": {
@@ -195,6 +205,7 @@
           -171.10005062115982
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -211,6 +222,7 @@
           -171.0928192138672
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -227,6 +239,7 @@
           -171.48801214799238
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -243,6 +256,7 @@
           -171.10003719329836
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -261,7 +275,8 @@
         -336.09987659004184,
         -228.1000343322754
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.8204677524316575,
@@ -287,6 +302,7 @@
           -228.10004291967059
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -303,6 +319,7 @@
           -228.10004577905553
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -319,6 +336,7 @@
           -228.10004353966755
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -335,6 +353,7 @@
           -228.09779357910156
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -351,6 +370,7 @@
           -228.57898384719547
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -367,6 +387,7 @@
           -228.1000343322754
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -385,7 +406,8 @@
         -366.0999722799685,
         -114.10000858306887
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 1.0850095110668359,
@@ -411,6 +433,7 @@
           -114.10000982142209
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -427,6 +450,7 @@
           -114.10000858306887
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -443,6 +467,7 @@
           -114.10000858306887
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -459,6 +484,7 @@
           -114.09915161132812
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -475,6 +501,7 @@
           -114.17157479444472
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -491,6 +518,7 @@
           -114.10000858306887
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -509,7 +537,8 @@
         -264.0999150619897,
         -210.10008296966555
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.9993327306581534,
@@ -535,6 +564,7 @@
           -210.1000903982833
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -551,6 +581,7 @@
           -210.10011594005184
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -567,6 +598,7 @@
           -210.1000838017221
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd(retry 2)"
       },
       "decimate_50": {
@@ -583,6 +615,7 @@
           -210.1000213623047
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -599,6 +632,7 @@
           -210.5385546524124
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -615,6 +649,7 @@
           -210.10008296966555
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -633,7 +668,8 @@
         -478.99999672222975,
         -343.0000305175781
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.5234243776237051,
@@ -641,7 +677,7 @@
       "point_percentage": 0.9575678985663857,
       "volume_points": 7000,
       "volume_points_weighted": 7000,
-      "mean_edge_length": 1.650010797699533,
+      "mean_edge_length": 1.6500107976995333,
       "defects": 0
     },
     "outputs": {
@@ -659,6 +695,7 @@
           -343.1171183207247
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd+prune_fins(try 2, 6 defects)"
       },
       "cluster_per_ml": {
@@ -675,6 +712,7 @@
           -343.00003649812913
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -691,6 +729,7 @@
           -343.00003649812913
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -707,6 +746,7 @@
           -343.0000305175781
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -723,6 +763,7 @@
           -344.524914810066
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -739,6 +780,7 @@
           -343.0000305175781
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -757,7 +799,8 @@
         -410.99998611522733,
         -347.000057220459
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.3649946370800532,
@@ -765,7 +808,7 @@
       "point_percentage": 0.9481246300382069,
       "volume_points": 2098,
       "volume_points_weighted": 2308,
-      "mean_edge_length": 0.9976495162549617,
+      "mean_edge_length": 0.9976495162549618,
       "defects": 0
     },
     "outputs": {
@@ -783,6 +826,7 @@
           -347.0812194088273
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -799,6 +843,7 @@
           -347.00385920120124
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -815,6 +860,7 @@
           -347.7103637927075
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -831,6 +877,7 @@
           -346.9994201660156
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -847,6 +894,7 @@
           -348.52769746846826
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -863,6 +911,7 @@
           -347.000057220459
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -881,7 +930,8 @@
         -478.99999147175095,
         -401.0000648498535
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.773675621113423,
@@ -889,7 +939,7 @@
       "point_percentage": 0.9480337078651685,
       "volume_points": 2000,
       "volume_points_weighted": 2200,
-      "mean_edge_length": 0.9990334641082215,
+      "mean_edge_length": 0.9990334641082217,
       "defects": 0
     },
     "outputs": {
@@ -907,6 +957,7 @@
           -401.2593167936989
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -923,6 +974,7 @@
           -401.1821673238328
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -939,6 +991,7 @@
           -401.31073440895284
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd(retry 1)"
       },
       "decimate_50": {
@@ -955,6 +1008,7 @@
           -400.9964294433594
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -971,6 +1025,7 @@
           -402.8108213755008
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -987,6 +1042,7 @@
           -401.0000648498535
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -1005,7 +1061,8 @@
         -478.99998698249783,
         -253.00001525878906
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 1.091417973184099,
@@ -1013,7 +1070,7 @@
       "point_percentage": 0.9535410642613612,
       "volume_points": 2139,
       "volume_points_weighted": 2353,
-      "mean_edge_length": 1.1614741174711387,
+      "mean_edge_length": 1.1614741174711385,
       "defects": 0
     },
     "outputs": {
@@ -1031,6 +1088,7 @@
           -253.00001525878906
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -1047,6 +1105,7 @@
           -253.00001525878906
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -1063,6 +1122,7 @@
           -253.00001525878906
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -1079,6 +1139,7 @@
           -252.9891357421875
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -1095,6 +1156,7 @@
           -253.68088853115316
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -1111,6 +1173,7 @@
           -253.00001525878906
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
@@ -1129,7 +1192,8 @@
         -428.99992750582896,
         -379.00022315979004
       ],
-      "defects": 0
+      "defects": 0,
+      "non_triangles": 0
     },
     "scores": {
       "complexity": 0.9883211593413479,
@@ -1155,6 +1219,7 @@
           -379.18187049368703
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml": {
@@ -1171,6 +1236,7 @@
           -379.3133710662788
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "cluster_per_ml_weighted": {
@@ -1187,6 +1253,7 @@
           -379.2571391044197
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": "pyacvd"
       },
       "decimate_50": {
@@ -1203,6 +1270,7 @@
           -379.0002136230469
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "smooth": {
@@ -1219,6 +1287,7 @@
           -381.2679376120449
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       },
       "prune_fins": {
@@ -1235,6 +1304,7 @@
           -379.00022315979004
         ],
         "defects": 0,
+        "non_triangles": 0,
         "cluster_path": null
       }
     }
