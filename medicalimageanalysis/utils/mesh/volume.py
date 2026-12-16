@@ -350,7 +350,7 @@ class Volume(object):
             surface.cell_data['Normals'] = -surface.cell_data['Normals']
         return surface
 
-    def _build_sizing_field(self, region_edge_lengths, background_edge_length, epsilon, num_threads, isolate=True,
+    def _build_sizing_field(self, region_edge_lengths, background_edge_length, epsilon, num_threads, isolate=False,
                             retries=2):
         """
         Build a background tetrahedral mesh holding a target edge length.
