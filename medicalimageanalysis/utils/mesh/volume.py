@@ -92,8 +92,13 @@ True
 True
 """
 
+import multiprocessing
 import os
 import tempfile
+import threading
+import warnings
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager
 
 import pytetwild
@@ -114,6 +119,64 @@ def _in_temp_dir():
             yield
         finally:
             os.chdir(previous)
+
+
+def _tetrahedralize(vertices, faces, **settings):
+    """pytetwild.tetrahedralize inside a throwaway working folder. Module level, so a child process can run it."""
+    with _in_temp_dir():
+        points, tets = pytetwild.tetrahedralize(vertices, faces, **settings)
+    return np.asarray(points), np.asarray(tets)
+
+
+# One child process, started on first use and reused, so its start-up (importing this package, a few seconds) is
+# paid once per session. A crash breaks it; the next attempt starts a fresh one.
+_child_pool = None
+_child_pool_lock = threading.Lock()
+
+
+def _child_pool_submit(function, *args, **kwargs):
+    global _child_pool
+    with _child_pool_lock:
+        if _child_pool is None:
+            _child_pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'))
+        pool = _child_pool
+    return pool, pool.submit(function, *args, **kwargs)
+
+
+def _discard_child_pool(pool):
+    global _child_pool
+    with _child_pool_lock:
+        if _child_pool is pool:
+            _child_pool = None
+    pool.shutdown(wait=False, cancel_futures=True)
+
+
+def _run_in_child(function, retries, *args, **kwargs):
+    """Run function(*args, **kwargs) in the child process and return its result.
+
+    A crash in native code (e.g. an access violation inside fTetWild) then ends only the child, not the calling
+    program. Such a crash is retried up to `retries` times in a fresh child; fTetWild seeds itself randomly, so a
+    retry usually succeeds. A RuntimeError is raised only if every attempt crashes. Python exceptions raised
+    inside the child are re-raised here as usual, without retrying.
+    """
+    for attempt in range(retries + 1):
+        pool, future = _child_pool_submit(function, *args, **kwargs)
+        try:
+            return future.result()
+        except BrokenProcessPool:
+            _discard_child_pool(pool)
+            if attempt == retries:
+                raise RuntimeError(f'{function.__name__} crashed the child process in all {retries + 1} '
+                                   f'attempts.') from None
+            warnings.warn(f'{function.__name__} crashed the child process (attempt {attempt + 1} of '
+                          f'{retries + 1}); retrying.', RuntimeWarning, stacklevel=2)
+
+
+def _tetrahedralize_safely(vertices, faces, isolate, retries, **settings):
+    """PyTetWild, in a child process when `isolate` (see _run_in_child), else in this process."""
+    if isolate:
+        return _run_in_child(_tetrahedralize, retries, vertices, faces, **settings)
+    return _tetrahedralize(vertices, faces, **settings)
 
 
 class Volume(object):
@@ -287,7 +350,8 @@ class Volume(object):
             surface.cell_data['Normals'] = -surface.cell_data['Normals']
         return surface
 
-    def _build_sizing_field(self, region_edge_lengths, background_edge_length, epsilon, num_threads):
+    def _build_sizing_field(self, region_edge_lengths, background_edge_length, epsilon, num_threads, isolate=True,
+                            retries=2):
         """
         Build a background tetrahedral mesh holding a target edge length.
 
@@ -351,12 +415,12 @@ class Volume(object):
             raise ValueError('region_edge_lengths needs one entry per surface mesh (None to use the default).')
 
         merged = pv.merge(self.surface_meshes)
-        with _in_temp_dir():
-            points, tets = pytetwild.tetrahedralize(np.asarray(merged.points, dtype=np.float64),
-                                                    merged.faces.reshape(-1, 4)[:, 1:].astype(np.int32),
-                                                    edge_length_abs=background_edge_length, optimize=False,
-                                                    epsilon=epsilon, num_threads=num_threads, quiet=True,
-                                                    vtk_ordering=True, disable_filtering=True)
+        points, tets = _tetrahedralize_safely(np.asarray(merged.points, dtype=np.float64),
+                                              merged.faces.reshape(-1, 4)[:, 1:].astype(np.int32),
+                                              isolate=isolate, retries=retries,
+                                              edge_length_abs=background_edge_length, optimize=False,
+                                              epsilon=epsilon, num_threads=num_threads, quiet=True,
+                                              vtk_ordering=True, disable_filtering=True)
         points = np.asarray(points, dtype=np.float64)
 
         labels = self._label_points(points)
@@ -557,7 +621,7 @@ class Volume(object):
     def create(self, edge_length_fac=0.05, edge_length_abs=None, region_edge_lengths=None, optimize=True,
                simplify=True, epsilon=1e-3, stop_energy=10.0, coarsen=False, num_threads=0, num_opt_iter=80,
                loglevel=6, quiet=False, disable_filtering=False, sizing_field=None, sizing_field_scalars=None,
-               bg_vertices=None, bg_tets=None, bg_values=None):
+               bg_vertices=None, bg_tets=None, bg_values=None, isolate=True, retries=2):
         """
         Generate one conforming tetrahedral mesh from all surface meshes.
 
@@ -629,6 +693,19 @@ class Volume(object):
         bg_vertices, bg_tets, bg_values : np.ndarray, optional
             The same sizing field as raw arrays: points (n, 3), tetrahedra
             (m, 4), and target edge length per point (n,).
+
+        isolate : bool
+            Run PyTetWild in a separate process. fTetWild occasionally crashes
+            in native code (access violation), which would otherwise end the
+            whole program, e.g. a GUI. The process is started on first use
+            (a few seconds) and reused afterwards. In a script, keep the entry point under
+            ``if __name__ == '__main__':``; in a frozen app (PyInstaller),
+            call ``multiprocessing.freeze_support()`` at startup.
+
+        retries : int
+            With `isolate`, how many times to retry after a crash (fTetWild
+            seeds itself randomly, so a retry usually succeeds). A
+            RuntimeError is raised if every attempt crashes.
 
         Returns
         -------
@@ -712,7 +789,8 @@ class Volume(object):
             if not optimize:
                 raise ValueError('A sizing field requires optimize=True.')
             bg_vertices, bg_tets, bg_values = self._build_sizing_field(region_edge_lengths, edge_length_abs,
-                                                                       merged_epsilon, num_threads)
+                                                                       merged_epsilon, num_threads, isolate=isolate,
+                                                                       retries=retries)
 
         elif sizing_field is not None:
             if sizing_field_scalars is None:
@@ -726,12 +804,12 @@ class Volume(object):
         if bg_vertices is not None and not optimize:
             raise ValueError('A sizing field requires optimize=True.')
 
-        points, tets = pytetwild.tetrahedralize(vertices, faces, edge_length_abs=edge_length_abs,
-                                                optimize=optimize, simplify=simplify, epsilon=merged_epsilon,
-                                                stop_energy=stop_energy, coarsen=coarsen, num_threads=num_threads,
-                                                num_opt_iter=num_opt_iter, loglevel=loglevel, quiet=quiet,
-                                                vtk_ordering=True, disable_filtering=disable_filtering,
-                                                bg_vertices=bg_vertices, bg_tets=bg_tets, bg_values=bg_values)
+        points, tets = _tetrahedralize_safely(vertices, faces, isolate=isolate, retries=retries,
+                                              edge_length_abs=edge_length_abs, optimize=optimize, simplify=simplify,
+                                              epsilon=merged_epsilon, stop_energy=stop_energy, coarsen=coarsen,
+                                              num_threads=num_threads, num_opt_iter=num_opt_iter, loglevel=loglevel,
+                                              quiet=quiet, vtk_ordering=True, disable_filtering=disable_filtering,
+                                              bg_vertices=bg_vertices, bg_tets=bg_tets, bg_values=bg_values)
 
         self.mesh = pv.UnstructuredGrid({pv.CellType.TETRA: np.asarray(tets)}, np.asarray(points))
         self.mesh.cell_data['Region'] = self._label_points(self.mesh.cell_centers().points)
