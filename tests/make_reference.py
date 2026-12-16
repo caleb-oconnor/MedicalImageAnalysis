@@ -56,7 +56,17 @@ def write_module_reference(module, images, check_repeatable, written):
 
     first_result = module.build_reference(images)
     first, first_arrays = _split(first_result)
-    if check_repeatable:
+    if check_repeatable and hasattr(module, "leave_one_out_failures"):
+        # The module stores several runs and measures its own noise (e.g. PyTetWild): check each run against the
+        # range of the others instead of building twice
+        failures = module.leave_one_out_failures(first_result)
+        if failures:
+            print(f"[{module.REFERENCE_NAME}] NOT written: runs fall outside the range of the other runs:")
+            for f in failures[:10]:
+                print("   ", f)
+            return False
+        print(f"[{module.REFERENCE_NAME}] every run falls within the range of the other runs")
+    elif check_repeatable:
         second_result = module.build_reference(images)
         second, second_arrays = _split(second_result)
         diffs = find_differences(first, second) + find_differences(first_arrays, second_arrays)
@@ -79,20 +89,25 @@ def write_module_reference(module, images, check_repeatable, written):
     if first_arrays:
         path = save_arrays(module.REFERENCE_NAME, first_arrays)
         print(f"[{module.REFERENCE_NAME}] wrote {path}")
+    if hasattr(module, "clear_checkpoints"):          # e.g. test_mesh_volume saves each slow run as it finishes
+        module.clear_checkpoints()
     return True
 
 
 def write_environment(written, partial):
     """Write environment.json. A partial run merges into the existing file, but only if nothing changed."""
+    if not written:
+        print("[environment] not written: no reference was written in this run")
+        return
     environment = build_environment()
     if partial and (REFERENCE_DIR / "environment.json").exists():
         previous = load_reference("environment")
         changed = [key for key in SAME_ENVIRONMENT_KEYS if previous.get(key) != environment[key]]
         if changed:
-            print(f"WARNING: environment changed since the other references were made ({changed}). Their files are "
-                  f"still on disk but no longer match environment.json: rerun every module.")
-        else:
-            written = sorted(set(previous.get("modules_written", [])) | set(written))
+            print(f"[environment] NOT written: environment changed since the other references were made ({changed}). "
+                  f"Rebuild every module in one environment instead.")
+            return
+        written = sorted(set(previous.get("modules_written", [])) | set(written))
     environment["modules_written"] = written
     print(f"[environment] wrote {save_reference('environment', environment)}")
 
