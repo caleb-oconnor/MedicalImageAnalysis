@@ -1,23 +1,40 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "medicalimageanalysis"
-version = "3.0.2"
+version = "3.0.3"
 description = "Reads in medical images and structures them into 3D arrays with associated ROI/POIs if they exist."
 readme = "README.md"
 authors = [{ name = "Caleb OConnor", email = "csoconnor@mdanderson.org" }]
-license = { text = "BSD 3-Clause License" }
-requires-python = ">=3.7"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.11"
 
-# Dynamically load install_requires from requirements.txt
+# Loaded from requirements.txt (version ranges). The exact versions the regression references were built with
+# are in requirements-reference.txt. Ranges are tested with run_version_matrix.py (Python 3.11-3.14, lowest and
+# highest allowed versions, with and without ANTs).
 dynamic = ["dependencies"]
 
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: Microsoft :: Windows",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Image Processing",
 ]
+
+[project.optional-dependencies]
+# ANTs registration (Deformable.compute_registration(method='ants')). Optional because antspyx caps numpy and
+# scipy (antspyx 0.6.3: numpy < 2.4, scipy < 1.16); without it everything else uses the newest versions.
+# antspyx 0.6.3 has no Python 3.14 wheels yet, so this extra installs on Python 3.11-3.13 only.
+ants = ["antspyx>=0.6.3"]
+test = ["pytest>=8"]
 
 [project.urls]
 Homepage = "https://github.com/caleb-oconnor/MedicalImageAnalysis"
@@ -25,10 +42,13 @@ Homepage = "https://github.com/caleb-oconnor/MedicalImageAnalysis"
 [tool.setuptools]
 include-package-data = true
 
-# You used explicit list of packages before, so convert to find:
 [tool.setuptools.packages.find]
 include = ["medicalimageanalysis*"]
 
-# Load dependencies dynamically from requirements.txt
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["slow: long-running tests (registration, tetrahedral meshing); run in one CI job only"]
