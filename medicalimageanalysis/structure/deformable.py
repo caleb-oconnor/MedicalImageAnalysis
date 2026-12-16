@@ -1453,8 +1453,20 @@ class Deformable(object):
         >>> deform = mia.Data.deformable['DVF_CT 01_CBCT 01']
         >>> mask_image = deform.create_roi_image('Liver')
         >>> mask = deform.create_roi_image('Liver', sitk_image=False)
+
+        Returns None when the ROI has no warped mesh (hidden, no mesh on the moving image, or no DVF yet).
         """
-        mesh = self.roi[Data.get_roi_id(roi_name)].triangulate()
+        roi_id = Data.get_roi_id(roi_name)
+        if self.dvf is None:
+            return None
+
+        if self.roi.get(roi_id) is None:
+            self.update_rois(roi_id)
+
+        if self.roi.get(roi_id) is None:
+            return None
+
+        mesh = self.roi[roi_id].triangulate()
 
         image = vtk.vtkImageData()
         image.SetDimensions(np.flip(Data.image[self.reference.image_id].dimensions))
@@ -1644,10 +1656,13 @@ class Deformable(object):
         >>> mesh = deform.map_mesh('Liver', set_moving=False, return_mesh=True)       # just look at it
         """
         roi_id = Data.get_roi_id(roi_name)
+        if self.dvf is None:
+            return None
+
         if self.roi.get(roi_id) is None:
             self.update_rois(roi_id)
 
-        if self.roi.get(roi_id) is None or self.dvf is None:
+        if self.roi.get(roi_id) is None:
             return None
 
         # reference world -> moving native world is the direct direction of dvf (no solve needed)
