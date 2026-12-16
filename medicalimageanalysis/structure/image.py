@@ -1099,16 +1099,6 @@ class Image(object):
         if match:
             Data.match_pois()
 
-    def create_poi(self, name=None, color=None, visible=False, filepath=None, point=None, group=None):
-        """Add a POI and return it.
-
-        This is the POI counterpart to :meth:`create_roi`, kept as a convenience for UI code that needs a simple
-        create-or-edit flow.
-        """
-        self.add_poi(poi_name=name, color=color, visible=visible, path=filepath, point=point, match=True,
-                     group=group)
-        return self.poi[name]
-
     def add_roi(self, roi_name=None, color=None, visible=False, path=None, contour=None, plane='Axial', match=True,
                 group=None):
         """Add an ROI from world-space contours.
@@ -1413,44 +1403,16 @@ class Image(object):
         self.roi[name].create_mesh(reduction=0.50)
 
     def create_poi(self, name, color=None, visible=False, filepath=None, point=None, group=None):
-        """Create a POI on this image (or update it if one with ``name`` exists) and return it.
-
-        POI counterpart to :meth:`create_roi`, for UI code that needs a simple create-or-edit flow.
-
-        Parameters
-        ----------
-        name : str
-            Display name of the POI. Resolved to its permanent id internally.
-        color : array_like, optional
-            RGB color, 0-255.
-        visible : bool, optional
-            Initial visibility.
-        filepath : str, optional
-            Path the POI is saved to/loaded from.
-        point : array_like, shape (3,), optional
-            World position in mm.
-        group : str, optional
-            Group the POI belongs to.
-
-        Returns
-        -------
-        Poi
-            The created or updated POI.
+        """Add a POI (replacing any POI with this name on this image, keeping its id and group) and return it.
 
         Examples
         --------
-        >>> image = Data.image['CT 01']
-        >>> poi = image.create_poi('Apex', color=[255, 0, 0], visible=True, point=[12.5, -40.0, 110.0])
-        >>> poi.point_position
+        >>> import medicalimageanalysis as mia
+        >>> apex = mia.Data.image['CT 01'].create_poi('Apex', color=[255, 0, 0], point=[12.5, -40.0, 110.0])
+        >>> apex.point_position
         array([ 12.5, -40. , 110. ])
-        >>> image.create_poi('Apex', point=[13.0, -40.0, 110.0]) is poi
-        True
         """
-        if name is None:
-            raise ValueError("create_poi requires a name.")
-
-        self.add_poi(poi_name=name, color=color, visible=visible, path=filepath, point=point, match=True,
-                     group=group)
+        self.add_poi(poi_name=name, color=color, visible=visible, path=filepath, point=point, group=group)
         return self.poi[name]
 
     def create_roi(self, name=None, color=None, visible=False, filepath=None, group=None):
