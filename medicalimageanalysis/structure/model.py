@@ -33,6 +33,14 @@ Description:
       (``Deformable.check_model``). To keep an old mesh next to a new recipe, make a new model instead of rebuilding.
     * ``group_id`` puts the model in a model group (``image.model_group``, None = ungrouped), like any other item.
       Set it with ``group=`` here or ``Data.set_group('model', ...)``.
+    * Source model: a model can take its clustered surfaces from another model on the same image
+      (``source_model_id``) instead of clustering the ROIs itself, so several recipes (CPD surface, coarse and fine
+      FE meshes, vessel as cavity or as region) share the same surface nodes. Its ROIs are any subset of the
+      source's, in any order, with their own cavities; ``cluster_points`` is not used. :meth:`Model.build` copies
+      the source's surfaces and its ``source_keys`` (so an ROI edited after the source was built still shows up as
+      stale) and records ``source_build_count``. :meth:`Model.check_source` reports when the source was rebuilt or
+      deleted; nothing is rebuilt automatically. One level only: the source's surfaces are already final, so a
+      source that has its own source needs nothing extra.
     * Results that belong to the mesh (temperature, material maps) go in ``mesh.point_data`` / ``mesh.cell_data`` and
       are saved with it. Results that belong to one registration (nodal displacements, the DVF) stay in that
       Deformable, which refers to the model by id and keeps a frozen copy of the mesh it used.
@@ -54,6 +62,22 @@ A second recipe from the same ROI, and a surface-only one for CPD
 >>> fine = image.add_model('Liver', name='Liver FE fine', cluster_points=5000, edge_length_abs=2.0)
 >>> cpd = image.add_model('Liver', name='Liver CPD', kind='surface', cluster_points=2500)
 >>> cpd.build()
+
+Two tet recipes on the CPD model's surfaces (same surface nodes), one with the vessel as a cavity
+
+>>> cpd = image.add_model(['Liver', 'GTV', 'Portal vein'], kind='surface', name='Liver CPD', cluster_points=2500,
+...                       build=True)
+>>> coarse = image.add_model(['Liver', 'GTV'], name='Liver FE coarse', source_model='Liver CPD', edge_length_abs=5.0)
+>>> hollow = image.add_model(['Liver', 'GTV', 'Portal vein'], name='Liver FE hollow', source_model='Liver CPD',
+...                          cavities='Portal vein', edge_length_abs=4.0, region_edge_lengths=[None, 1.5, 1.5])
+>>> coarse.build()
+>>> hollow.build()
+
+After the CPD model is rebuilt
+
+>>> cpd.build()
+>>> coarse.check_source(), coarse.is_stale()
+('rebuilt', True)
 
 FEBio sets
 
@@ -110,6 +134,10 @@ class Model(object):
         Show in the views.
     group : str or int, optional
         Model group (path or id) to put the model in; a path is created when missing. None = ungrouped.
+    source_model : str or int, optional
+        Model (name or id) on the same image whose clustered surfaces are used instead of clustering the ROIs.
+        ``roi_names`` must all be regions of it; ``cluster_points`` must be left None. Kept as
+        ``source_model_id``.
 
     Attributes
     ----------
@@ -125,6 +153,10 @@ class Model(object):
         Hash of each source ROI mesh when built.
     build_count : int
         Number of times the mesh has been replaced (0 = never built).
+    source_model_id : int or None
+        Model whose surfaces this one is built from; None = clustered from the ROIs.
+    source_build_count : int or None
+        ``build_count`` of the source model when this model was built from it.
     misc : dict
         Free space for the application.
 
@@ -143,7 +175,7 @@ class Model(object):
     def __init__(self, image, roi_names, kind='tet', name=None, cavities=None, cluster_points=None,
                  edge_length_fac=0.05, edge_length_abs=None, region_edge_lengths=None, epsilon=1e-3, optimize=True,
                  simplify=True, coarsen=False, stop_energy=10.0, num_opt_iter=80, color=None, visible=True,
-                 group=None):
+                 group=None, source_model=None):
         if kind not in self.KINDS:
             raise ValueError(f"kind must be one of {list(self.KINDS)}; got {kind!r}")
 
@@ -161,6 +193,21 @@ class Model(object):
         for roi_id in self.cavity_ids:
             if roi_id not in self.roi_ids:
                 raise ValueError(f"Cavity ROI {Data.get_roi_name(roi_id)!r} must also be one of roi_names.")
+
+        # source model: its surfaces replace clustering
+        self.source_model_id = None
+        self.source_build_count = None
+        if source_model is not None:
+            if source_model not in image.model:
+                raise ValueError(f"Source model {source_model!r} is not on '{image.image_name}'.")
+            source = image.model[source_model]
+            missing = [roi_id for roi_id in self.roi_ids if roi_id not in source.roi_ids]
+            if missing:
+                labels = [Data.get_roi_name(roi_id) for roi_id in missing]
+                raise ValueError(f"ROIs {labels} are not regions of source model '{source.name}'.")
+            if cluster_points is not None and not np.all([p is None for p in np.atleast_1d(cluster_points)]):
+                raise ValueError("cluster_points is not used with a source model; leave it None.")
+            self.source_model_id = image.model.get_id(source_model)
 
         # recipe
         if cluster_points is None or np.isscalar(cluster_points):
@@ -248,6 +295,13 @@ class Model(object):
 
         return meshes
 
+    def _source_model(self):
+        """The source Model on this image, or None (no source, or it was deleted)."""
+        if self.source_model_id is None:
+            return None
+
+        return self.image.model.get(self.source_model_id)
+
     def _volume(self):
         """:class:`Volume` wrapped around the current mesh, for its FEBio helpers (cached until mesh is replaced)."""
         if self.kind != 'tet' or self.mesh is None:
@@ -263,7 +317,8 @@ class Model(object):
         return self._volume_cache
 
     def build(self, num_threads=0, quiet=True):
-        """Run the recipe: cluster each source ROI mesh, then (kind='tet') tetrahedralize them together.
+        """Run the recipe: cluster each source ROI mesh (or copy the source model's surfaces), then (kind='tet')
+        tetrahedralize them together.
 
         Replaces ``surfaces`` and ``mesh``, records ``source_keys`` and adds one to ``build_count``. Anything stored on
         the old mesh (results, quality) is gone, and a registration that used the old mesh reports it through
@@ -283,14 +338,31 @@ class Model(object):
         >>> model.build()
         >>> model.mesh.n_cells
         """
-        sources = self._source_meshes()
+        if self.source_model_id is not None:
+            source = self._source_model()
+            if source is None:
+                raise ValueError(f"Source model {self.source_model_id} of '{self.name}' is gone; it cannot be rebuilt.")
+            if source.surfaces is None:
+                raise ValueError(f"Source model '{source.name}' is not built.")
 
-        surfaces = []
-        for roi_id, mesh, points in zip(self.roi_ids, sources, self.cluster_points):
-            if points is None:
-                surfaces.append(mesh.triangulate().clean())
+            picks = [source.roi_ids.index(roi_id) for roi_id in self.roi_ids]
+            surfaces = [source.surfaces[i].copy() for i in picks]
+            if source.source_keys is None:
+                source_keys = None
             else:
-                surfaces.append(self.image.roi[roi_id].create_cluster_mesh(points=points).triangulate().clean())
+                source_keys = [source.source_keys[i] for i in picks]
+            source_build_count = source.build_count
+        else:
+            sources = self._source_meshes()
+
+            surfaces = []
+            for roi_id, mesh, points in zip(self.roi_ids, sources, self.cluster_points):
+                if points is None:
+                    surfaces.append(mesh.triangulate().clean())
+                else:
+                    surfaces.append(self.image.roi[roi_id].create_cluster_mesh(points=points).triangulate().clean())
+            source_keys = [self._mesh_key(source) for source in sources]
+            source_build_count = None
 
         if self.kind == 'tet':
             volume = Volume(surfaces, cavities=[self.roi_ids.index(roi_id) for roi_id in self.cavity_ids])
@@ -314,8 +386,41 @@ class Model(object):
 
         self.surfaces = surfaces
         self.mesh = mesh
-        self.source_keys = [self._mesh_key(source) for source in sources]
+        self.source_keys = source_keys
+        self.source_build_count = source_build_count
         self.build_count += 1
+
+    def check_source(self):
+        """Whether the source model is still the one this model was built from.
+
+        Returns
+        -------
+        str or None
+            None when the model has no source model. Otherwise:
+
+            * 'current' : the source has not been rebuilt since this model was built.
+            * 'rebuilt' : the source was rebuilt (or given another mesh) since; this model holds the old surfaces.
+            * 'unbuilt' : this model has not been built from the source yet.
+            * 'deleted' : the source model is gone; this model keeps its mesh but cannot be rebuilt.
+
+        Examples
+        --------
+        >>> import medicalimageanalysis as mia
+        >>> mia.Data.image['CT 01'].model['Liver FE coarse'].check_source()
+        'rebuilt'
+        """
+        if self.source_model_id is None:
+            return None
+
+        source = self._source_model()
+        if source is None:
+            return 'deleted'
+        if self.source_build_count is None:
+            return 'unbuilt'
+        if source.build_count != self.source_build_count:
+            return 'rebuilt'
+
+        return 'current'
 
     def compute_mesh_slice(self, grid, return_pixel=True):
         """Element edges (tet) or contours (surface) where a view cuts the model, for checking the mesh in 2D.
@@ -477,7 +582,8 @@ class Model(object):
         return stale
 
     def is_stale(self):
-        """True when a source ROI changed since the build (or it was never built). Nothing is rebuilt.
+        """True when a source ROI changed since the build, the source model was rebuilt since (see
+        :meth:`check_source`), or it was never built. Nothing is rebuilt.
 
         Examples
         --------
@@ -486,7 +592,7 @@ class Model(object):
         >>> if model.is_stale():
         ...     print('Rebuild', model.name)
         """
-        return len(self.get_stale_rois()) > 0
+        return len(self.get_stale_rois()) > 0 or self.check_source() == 'rebuilt'
 
     def region_node_ids(self, region):
         """Global node ids of one region (ROI name or id), e.g. an FEBio node set or initial temperature.
@@ -530,7 +636,8 @@ class Model(object):
         """Rebuild a model from :meth:`to_bytes` output, not yet added to the image.
 
         ``id`` and ``name`` hold the saved values; :meth:`Image.add_saved_model` adds it with them (or a new id when the
-        saved one is taken). The source ROIs do not have to be loaded. ``group_id`` holds the saved value;
+        saved one is taken). ``source_model_id`` holds the saved id; the image's load methods remap it when the source
+        got a new id. The source ROIs do not have to be loaded. ``group_id`` holds the saved value;
         :meth:`Image.add_saved_model` maps it onto the session's group.
 
         Examples
@@ -560,6 +667,8 @@ class Model(object):
                         'optimize', 'simplify', 'coarsen', 'stop_energy', 'num_opt_iter', 'source_keys'):
                 setattr(model, key, record[key])
             model.build_count = int(record.get('build_count', 0))
+            model.source_model_id = record.get('source_model_id')
+            model.source_build_count = record.get('source_build_count')
             model._volume_cache = None
             model.misc = {}
 
@@ -609,6 +718,7 @@ class Model(object):
                 'epsilon': self.epsilon, 'optimize': bool(self.optimize), 'simplify': bool(self.simplify),
                 'coarsen': bool(self.coarsen), 'stop_energy': self.stop_energy, 'num_opt_iter': self.num_opt_iter,
                 'source_keys': self.source_keys, 'build_count': int(self.build_count),
+                'source_model_id': self.source_model_id, 'source_build_count': self.source_build_count,
                 'n_surfaces': 0 if self.surfaces is None else len(self.surfaces)}
 
     def export(self, path):

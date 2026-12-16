@@ -854,6 +854,18 @@ class Image(object):
 
         return f'{prefix} {n}'
 
+    @staticmethod
+    def _remap_model_sources(models, saved_ids):
+        """After loading models, point each one's source_model_id at the id its source was given in this session.
+
+        models are the models just loaded and saved_ids the id each one was saved with (same order). Only a source
+        loaded in the same batch is remapped; models already on the image are never touched.
+        """
+        id_map = {saved_id: model.id for saved_id, model in zip(saved_ids, models)}
+        for model in models:
+            if model.source_model_id in id_map:
+                model.source_model_id = id_map[model.source_model_id]
+
     def _find_annotation(self, kind, name):
         """The ROI (kind='roi') or POI ('poi') with this name on this image, else on another loaded image, else None.
         Used to keep its group when a new object takes its place."""
@@ -895,7 +907,8 @@ class Image(object):
 
     def add_model(self, roi_names, kind='tet', name=None, cavities=None, cluster_points=None, edge_length_fac=0.05,
                   edge_length_abs=None, region_edge_lengths=None, epsilon=1e-3, optimize=True, simplify=True,
-                  coarsen=False, stop_energy=10.0, num_opt_iter=80, color=None, visible=True, build=False, group=None):
+                  coarsen=False, stop_energy=10.0, num_opt_iter=80, color=None, visible=True, build=False, group=None,
+                  source_model=None):
         """Add a model (clustered surface or tetrahedral mesh) built from ROIs of this image. Nothing is synced.
 
         The recipe is stored on the model; it is only run when ``build=True`` or on ``model.build()``, since
@@ -918,6 +931,9 @@ class Image(object):
             Run the recipe now.
         group : str or int, optional
             Model group (path or id) to put the model in; a path is created when missing. None = ungrouped.
+        source_model : str or int, optional
+            Model on this image whose clustered surfaces are used instead of clustering the ROIs (see
+            :class:`Model`). ``roi_names`` must be regions of it and ``cluster_points`` left None.
 
         Returns
         -------
@@ -935,12 +951,14 @@ class Image(object):
         >>> fe = image.add_model(['Liver', 'GTV'], name='Liver FE', cluster_points=[2500, 800], edge_length_abs=4.0,
         ...                      region_edge_lengths=[None, 1.5], build=True)
         >>> cpd = image.add_model('Liver', kind='surface', name='Liver CPD', cluster_points=2500, build=True)
+        >>> fe_cpd = image.add_model('Liver', name='Liver FE on CPD', source_model='Liver CPD', edge_length_abs=4.0,
+        ...                          build=True)
         """
         model = Model(self, roi_names, kind=kind, cavities=cavities, cluster_points=cluster_points,
                       edge_length_fac=edge_length_fac, edge_length_abs=edge_length_abs,
                       region_edge_lengths=region_edge_lengths, epsilon=epsilon, optimize=optimize,
                       simplify=simplify, coarsen=coarsen, stop_energy=stop_energy, num_opt_iter=num_opt_iter,
-                      color=color, visible=visible, group=group)
+                      color=color, visible=visible, group=group, source_model=source_model)
         name = self._next_markup_name(self.model, 'Model') if name is None else name
         self.model.add(model, name)
 
@@ -1402,19 +1420,6 @@ class Image(object):
         self.roi[name].contour_position = positions
         self.roi[name].create_mesh(reduction=0.50)
 
-    def create_poi(self, name, color=None, visible=False, filepath=None, point=None, group=None):
-        """Add a POI (replacing any POI with this name on this image, keeping its id and group) and return it.
-
-        Examples
-        --------
-        >>> import medicalimageanalysis as mia
-        >>> apex = mia.Data.image['CT 01'].create_poi('Apex', color=[255, 0, 0], point=[12.5, -40.0, 110.0])
-        >>> apex.point_position
-        array([ 12.5, -40. , 110. ])
-        """
-        self.add_poi(poi_name=name, color=color, visible=visible, path=filepath, point=point, group=group)
-        return self.poi[name]
-
     def create_roi(self, name=None, color=None, visible=False, filepath=None, group=None):
         """Add an empty ROI (to be drawn or filled later). group (path or id) puts it in an ROI group on every image;
         None keeps the group the ROI already has.
@@ -1705,12 +1710,16 @@ class Image(object):
         >>> image.load_models('C:/Data/CT 01', key)
         """
         aes = AESGCM(key)
+        models, saved_ids = [], []
         for file_name in sorted(os.listdir(folder_path)):
             if file_name.startswith('model_') and file_name.endswith('.enc'):
                 with open(os.path.join(folder_path, file_name), "rb") as f:
                     data = f.read()
                 nonce, encrypted = data[:12], data[12:]
-                self.add_saved_model(Model.from_bytes(self, aes.decrypt(nonce, encrypted, None)), group_map=group_map)
+                model = Model.from_bytes(self, aes.decrypt(nonce, encrypted, None))
+                saved_ids.append(model.id)
+                models.append(self.add_saved_model(model, group_map=group_map))
+        self._remap_model_sources(models, saved_ids)
 
     def load_unencrypted_image(self, image_path, rois=True, pois=True):
         """Load an image folder written by :meth:`save_unencrypted`, optionally with its ROIs and POIs.
@@ -1759,8 +1768,12 @@ class Image(object):
 
         models_path = os.path.join(image_path, 'Models')
         if os.path.exists(models_path):
+            models, saved_ids = [], []
             for file_name in sorted(os.listdir(models_path)):
-                self.add_saved_model(Model.load(self, os.path.join(models_path, file_name)), group_map=group_map)
+                model = Model.load(self, os.path.join(models_path, file_name))
+                saved_ids.append(model.id)
+                models.append(self.add_saved_model(model, group_map=group_map))
+            self._remap_model_sources(models, saved_ids)
 
         Data.match_rois()                   # every image gets this image's ROIs / POIs (and groups), as on any read
         Data.match_pois()
