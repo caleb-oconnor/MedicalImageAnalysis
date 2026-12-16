@@ -76,6 +76,7 @@ import random
 from collections import OrderedDict
 
 import numpy as np
+import pyvista as pv
 import SimpleITK as sitk
 
 from ..utils.roi.discrete_converters import ContourToDiscreteMesh, MaskToContour
@@ -306,6 +307,71 @@ class Roi(object):
         """Rounded bytes for cache keys. + 0.0 folds -0.0 into 0.0 so tiny sign flips don't cause misses."""
         return (np.round(np.asarray(values, dtype=float), decimals) + 0.0).tobytes()
 
+    @staticmethod
+    @staticmethod
+    def create_cylinder_mesh(point_a, point_b, radius, resolution=48, capping=True):
+        """Create a triangulated cylinder mesh between two end-cap centres.
+
+        Parameters
+        ----------
+        point_a, point_b : array_like, shape (3,)
+            World positions (mm) of the two end-cap centres.
+        radius : float
+            Cylinder radius in mm. Must be finite and positive.
+        resolution : int, optional
+            Number of points around the circumference. Values below 8 are raised to 8.
+        capping : bool, optional
+            Close both ends. With ``False`` the result is an open tube with no enclosed volume.
+
+        Returns
+        -------
+        pyvista.PolyData
+            Triangulated, cleaned surface. If the endpoints are closer than 1e-6 mm, a sphere of
+            ``radius`` centred on ``point_a`` is returned instead.
+
+        Raises
+        ------
+        ValueError
+            If ``radius`` is not finite and positive, or an endpoint contains NaN/inf.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from medicalimageanalysis.structure import Roi
+        >>> mesh = Roi.create_cylinder_mesh([0, 0, 0], [0, 0, 50], radius=5)
+        >>> mesh.n_open_edges
+        0
+        >>> round(mesh.volume / (np.pi * 5 ** 2 * 50), 2)
+        1.0
+
+        Coincident endpoints return a sphere:
+
+        >>> sphere = Roi.create_cylinder_mesh([0, 0, 0], [0, 0, 0], radius=5)
+        >>> round(sphere.volume / (4 / 3 * np.pi * 5 ** 3), 1)
+        1.0
+        """
+        point_a = np.asarray(point_a, dtype=float).reshape(3)
+        point_b = np.asarray(point_b, dtype=float).reshape(3)
+        radius = float(radius)
+        resolution = int(resolution)
+
+        if not np.isfinite(radius) or radius <= 0:
+            raise ValueError("Cylinder radius must be finite and positive.")
+        if not (np.all(np.isfinite(point_a)) and np.all(np.isfinite(point_b))):
+            raise ValueError("Cylinder endpoints must be finite.")
+
+        axis = point_b - point_a
+        height = float(np.linalg.norm(axis))
+
+        if height < 1e-6:
+            sphere_resolution = max(12, resolution)
+            return pv.Sphere(radius=radius, center=point_a, theta_resolution=sphere_resolution,
+                             phi_resolution=sphere_resolution).triangulate().clean()
+
+        center = 0.5 * (point_a + point_b)
+        return pv.Cylinder(center=center, direction=axis / height, radius=radius, height=height,
+                           resolution=max(8, resolution), capping=bool(capping)).triangulate().clean()
+
     def compute_bounding_box(self, position=True):
         """
         Axis-aligned bounding box of the contours.
@@ -452,7 +518,8 @@ class Roi(object):
 
     def compute_mask(self):
         """
-        Rasterize the world contours into a binary mask on the image grid.
+        Rasterize the world contours into a 0-255 mask on the image grid, where 255 is a voxel completely contained
+        within the contour and 0 is a value completely outside the contour.
 
         Returns
         -------
@@ -474,7 +541,7 @@ class Roi(object):
         >>> mask = image.roi['Liver'].compute_mask()
         >>> mask.shape == tuple(image.dimensions)
         True
-        >>> voxel_ml = mask.astype(bool).sum() * np.prod(image.spacing) / 1000
+        >>> voxel_ml = (mask > 127).astype(bool).sum() * np.prod(image.spacing) / 1000
 
         Mean HU inside the ROI:
 
