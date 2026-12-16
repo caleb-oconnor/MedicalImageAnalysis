@@ -7,7 +7,8 @@ same pair as a cavity. Synthetic sphere cases have known volumes, so they also c
 correctness: single, nested, cavity, separate.
 
 PyTetWild is not repeatable (a different mesh every run, even with num_threads=1), so the reference
-is built from REFERENCE_RUNS independent runs and stores every run. Each graded value is checked
+is built from REFERENCE_RUNS independent runs and stores every run. make_reference.py checks it by testing
+each run against the range of the others (leave_one_out_failures) instead of building twice. Each graded value is checked
 against the range it covered over those runs, widened by a margin (RANGE_SPREAD_MARGIN x the
 measured spread, never less than a small floor). Noisy cases get wide ranges, steady cases stay tight.
 Counts are stored for information only. Graded:
@@ -29,21 +30,17 @@ pytestmark = pytest.mark.slow
 
 REFERENCE_NAME = "mesh_volume"
 
-# PyTetWild is not bit-repeatable, even with num_threads=1 (checked, pytetwild 0.4.2): make_reference.py accepts
-# the reference when two identical runs pass this module's comparison tests against each other. The comparison
-# tests accept a multi-run 'new' (every run is checked), so that check still works with REFERENCE_RUNS runs.
-REPEAT_WITHIN_TOLERANCE = True
-
 SURFACE_POINTS = 3000          # ROI surfaces are clustered to this many points before tetrahedralization
 NUM_THREADS = 0                # all cores: num_threads=1 is not repeatable either, only slower
 DEFAULT_EDGE_FAC = 0.05        # Volume.create default
 
 # ---------------------------------------------------------------- measured-range tolerances
-REFERENCE_RUNS = 6             # independent runs stored in the reference
+# 6 runs were not enough: CT04 liver mean edge spread 0.08 mm over one set of 6 runs and 0.29 mm over the next.
+REFERENCE_RUNS = 12            # independent runs stored in the reference
 
-# With 6 runs, a new run falls outside the measured [min, max] of one value about 2 times in 7 by chance alone,
-# so the range is widened on each side by this multiple of its own spread (about +/-3.7 sigma for normal noise).
-RANGE_SPREAD_MARGIN = 1.0
+# A new run can fall just outside the measured [min, max] by chance (2 times in 13 per value with 12 runs), and the
+# measured spread itself can be low, so the range is widened on each side by this multiple of its own spread.
+RANGE_SPREAD_MARGIN = 2.0
 
 # Floors for the margin, for values that barely moved over the reference runs (a zero spread would otherwise allow
 # no change at all). Relative floors are taken from the centre of the measured range.
@@ -89,13 +86,31 @@ CAVITY_REGIONS = ({(case, roi_names[i]) for case, _, roi_names, cavities, *_ in 
 
 
 # ---------------------------------------------------------------- helpers
-
 def _create(surfaces, names, cavities, edge_length_fac, edge_length_abs, region_edge_lengths):
+    import json
+    from pathlib import Path
+
     from medicalimageanalysis.utils.mesh.volume import Volume
+
+    # Save the input before calling PyTetWild. If its C++ code crashes, the whole process dies and these files stay
+    # on disk (tests/crash_inputs/), ready for a bug report. On success they are deleted again.
+    crash_dir = Path(__file__).parent / "crash_inputs"
+    crash_dir.mkdir(exist_ok=True)
+    paths = [crash_dir / f"surface_{i}.vtp" for i in range(len(surfaces))]
+    for surface, path in zip(surfaces, paths):
+        surface.save(path)
+    settings_path = crash_dir / "settings.json"
+    settings_path.write_text(json.dumps({"names": names, "cavities": cavities, "edge_length_fac": edge_length_fac,
+                                         "edge_length_abs": edge_length_abs,
+                                         "region_edge_lengths": region_edge_lengths, "num_threads": NUM_THREADS},
+                                        indent=2))
 
     volume = Volume(surfaces, names=names, cavities=cavities)
     volume.create(edge_length_fac=edge_length_fac, edge_length_abs=edge_length_abs,
                   region_edge_lengths=region_edge_lengths, num_threads=NUM_THREADS, quiet=True)
+
+    for path in paths + [settings_path]:
+        path.unlink()
     return volume
 
 
@@ -194,16 +209,71 @@ def _build_run(images):
     return summary
 
 
+def _checkpoint_folder():
+    from helpers import REFERENCE_DIR
+
+    return REFERENCE_DIR.parent / (REFERENCE_NAME + "_checkpoints")
+
+
 def build_reference(images):
-    """REFERENCE_RUNS independent runs, all stored: the tests derive each graded value's allowed range from them."""
+    """REFERENCE_RUNS independent runs, all stored: the tests derive each graded value's allowed range from them.
+
+    Each finished run is saved to a checkpoint file, so a crash (e.g. a native access violation, 0xC0000005) loses
+    only the run in progress: rerun make_reference.py and it resumes. make_reference.py calls clear_checkpoints()
+    once the reference is written; if the check fails, the checkpoints are kept, so a tolerance change can be
+    rechecked without recomputing."""
+    import gc
+    import json
     import time
+
+    folder = _checkpoint_folder()
+    folder.mkdir(parents=True, exist_ok=True)
 
     runs = []
     for index in range(REFERENCE_RUNS):
+        label = f"{REFERENCE_NAME} run {index + 1}/{REFERENCE_RUNS}"
+        path = folder / f"run_{index + 1}.json"
+        if path.exists():
+            runs.append(json.loads(path.read_text()))
+            print(f"{label}: loaded from checkpoint")
+            continue
         start = time.perf_counter()
-        runs.append(_build_run(images))
-        print(f"{REFERENCE_NAME} reference run {index + 1}/{REFERENCE_RUNS}: {time.perf_counter() - start:.0f} s")
+        run = _build_run(images)
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(run))
+        temporary.replace(path)                        # a crash mid-write never leaves a half-written checkpoint
+        runs.append(run)
+        gc.collect()                                   # release VTK / PyTetWild objects before the next run
+        print(f"{label}: {time.perf_counter() - start:.0f} s")
     return {"runs": runs}
+
+
+def clear_checkpoints():
+    """Delete the run checkpoints (make_reference.py calls this after the reference is written)."""
+    import shutil
+
+    shutil.rmtree(_checkpoint_folder(), ignore_errors=True)
+
+
+def leave_one_out_failures(summary):
+    """For make_reference.py, in place of building twice: test each run against the range of all the other runs with
+    this module's comparison tests. Stricter than the real tests, which use every run as the reference."""
+    import contextlib
+    import io
+
+    tests = [test_same_cases, test_element_size, test_region_volumes, test_interfaces, test_quality,
+             test_boundary_fidelity]
+    runs = _runs(summary)
+    failures = []
+    for index, run in enumerate(runs):
+        others = {"runs": runs[:index] + runs[index + 1:]}
+        for test in tests:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    test(others, run)
+            except AssertionError as error:
+                failures.append(f"run {index + 1} vs the other {len(runs) - 1}, {test.__name__}: {str(error).strip()}")
+    return failures
 
 
 def _runs(summary):
@@ -220,7 +290,7 @@ def _reference_cases(reference):
 
 
 def _new_runs(new):
-    """(label suffix, run) for each new run: one at test time, several when make_reference.py compares two builds."""
+    """(label suffix, run) for each new run: normally one."""
     runs = _runs(new)
     return [("" if len(runs) == 1 else f" [run {index + 1}]", run) for index, run in enumerate(runs)]
 
